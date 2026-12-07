@@ -1,0 +1,63 @@
+apply_task:
+  fields:
+    kid:
+      required: true
+      example: Emma
+      selector:
+        text:
+    task_id:
+      required: true
+      example: t1
+      selector:
+        text:
+    pin:
+      required: false
+      selector:
+        text:
+          type: password
+
+adjust_points:
+  fields:
+    kid:
+      required: true
+      example: Emma
+      selector:
+        text:
+    points:
+      required: true
+      example: 2
+      selector:
+        number:
+          min: -100
+          max: 100
+          mode: box
+    reason:
+      required: false
+      example: Helped grandma
+      selector:
+        text:
+    pin:
+      required: false
+      selector:
+        text:
+          type: password
+
+undo:
+  fields:
+    pin:
+      required: false
+      selector:
+        text:
+          type: password
+
+unlock:
+  fields:
+    pin:
+      required: false
+      selector:
+        text:
+          type: password
+
+lock:
+
+reset_week:

@@ -1,0 +1,254 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kids Stars",
+        "description": "Donnez des étoiles pour les tâches, retirez-en pour les bêtises, et laissez les enfants les dépenser en récompenses.",
+        "data": {
+          "kids": "Enfants (séparés par des virgules)",
+          "pin": "Code parent (4 à 8 chiffres)",
+          "weekly_points": "Étoiles en début de semaine",
+          "reward_goal": "Étoiles nécessaires pour la récompense de la semaine",
+          "preset": "Langue des tâches par défaut"
+        },
+        "data_description": {
+          "kids": "Exemple : Emma, Léo. Avatars et couleurs modifiables ensuite.",
+          "pin": "Demandé sur une tablette partagée. Laisser vide pour désactiver."
+        }
+      }
+    },
+    "error": {
+      "no_kids": "Indiquez au moins un prénom.",
+      "invalid_pin": "Le code doit contenir 4 à 8 chiffres."
+    },
+    "abort": {
+      "single_instance_allowed": "Kids Stars est déjà configuré.",
+      "already_configured": "Kids Stars est déjà configuré."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kids Stars",
+        "menu_options": {
+          "kids": "Enfants",
+          "tasks": "Tâches (boutons)",
+          "settings": "Réglages"
+        }
+      },
+      "kids": {
+        "title": "Enfants",
+        "menu_options": {
+          "add_kid": "Ajouter un enfant",
+          "pick_kid": "Modifier un enfant",
+          "remove_kid": "Supprimer un enfant"
+        }
+      },
+      "tasks": {
+        "title": "Tâches (boutons)",
+        "menu_options": {
+          "add_task": "Ajouter une tâche",
+          "pick_task": "Modifier une tâche",
+          "remove_task": "Supprimer une tâche"
+        }
+      },
+      "add_kid": {
+        "title": "Ajouter un enfant",
+        "data": {
+          "name": "Prénom / nom",
+          "avatar": "Avatar (emoji)",
+          "color": "Couleur"
+        }
+      },
+      "pick_kid": {
+        "title": "Modifier un enfant",
+        "data": {
+          "kid": "Enfant"
+        }
+      },
+      "edit_kid": {
+        "title": "Modifier {name}",
+        "data": {
+          "name": "Prénom / nom",
+          "avatar": "Avatar (emoji)",
+          "color": "Couleur",
+          "points": "Étoiles actuelles"
+        }
+      },
+      "remove_kid": {
+        "title": "Supprimer un enfant",
+        "data": {
+          "kid": "Enfant"
+        }
+      },
+      "add_task": {
+        "title": "Ajouter une tâche",
+        "data": {
+          "name": "Prénom / nom",
+          "category": "Type",
+          "points": "Étoiles",
+          "icon": "Icône",
+          "color": "Couleur"
+        }
+      },
+      "pick_task": {
+        "title": "Modifier une tâche",
+        "data": {
+          "task": "Tâche"
+        }
+      },
+      "edit_task": {
+        "title": "Modifier {name}",
+        "data": {
+          "name": "Prénom / nom",
+          "category": "Type",
+          "points": "Étoiles",
+          "icon": "Icône",
+          "color": "Couleur",
+          "position": "Ordre"
+        }
+      },
+      "remove_task": {
+        "title": "Supprimer une tâche",
+        "data": {
+          "task": "Tâche"
+        }
+      },
+      "settings": {
+        "title": "Réglages",
+        "data": {
+          "pin": "Code parent (4 à 8 chiffres)",
+          "weekly_points": "Étoiles en début de semaine",
+          "reward_goal": "Étoiles nécessaires pour la récompense de la semaine",
+          "reset_weekday": "Jour de remise à zéro",
+          "reset_time": "Heure de remise à zéro",
+          "unlock_minutes": "Rester déverrouillé après le code (minutes)",
+          "parent_users": "Comptes parents (sans code)"
+        },
+        "data_description": {
+          "pin": "Demandé sur une tablette partagée. Laisser vide pour désactiver.",
+          "parent_users": "Si vide, les administrateurs de Home Assistant sont considérés comme parents."
+        }
+      }
+    },
+    "error": {
+      "invalid_pin": "Le code doit contenir 4 à 8 chiffres."
+    },
+    "abort": {
+      "no_kids": "Aucun enfant pour l'instant.",
+      "no_tasks": "Aucune tâche pour l'instant."
+    }
+  },
+  "selector": {
+    "weekday": {
+      "options": {
+        "0": "Lundi",
+        "1": "Mardi",
+        "2": "Mercredi",
+        "3": "Jeudi",
+        "4": "Vendredi",
+        "5": "Samedi",
+        "6": "Dimanche"
+      }
+    },
+    "category": {
+      "options": {
+        "earn": "Gagner des étoiles (bonne action)",
+        "lose": "Perdre des étoiles (bêtise)",
+        "spend": "Dépenser des étoiles (récompense)"
+      }
+    },
+    "preset": {
+      "options": {
+        "en": "English",
+        "fr": "Français",
+        "de": "Deutsch",
+        "es": "Español"
+      }
+    },
+    "position": {
+      "options": {
+        "keep": "Ne pas déplacer",
+        "up": "Monter",
+        "down": "Descendre"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "stars": {
+        "name": "Étoiles"
+      }
+    }
+  },
+  "services": {
+    "apply_task": {
+      "name": "Appliquer une tâche",
+      "description": "Applique une des tâches configurées à un enfant.",
+      "fields": {
+        "kid": {
+          "name": "Enfant",
+          "description": "Prénom ou id de l'enfant"
+        },
+        "task_id": {
+          "name": "Tâche",
+          "description": "Id de la tâche"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "Code parent (seulement depuis un compte non parent verrouillé)"
+        }
+      }
+    },
+    "adjust_points": {
+      "name": "Ajuster les étoiles",
+      "description": "Ajoute ou retire des étoiles avec un motif libre.",
+      "fields": {
+        "kid": {
+          "name": "Enfant",
+          "description": "Prénom ou id de l'enfant"
+        },
+        "points": {
+          "name": "Étoiles",
+          "description": "Étoiles (+/-)"
+        },
+        "reason": {
+          "name": "Motif",
+          "description": "Motif"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "Code parent (seulement depuis un compte non parent verrouillé)"
+        }
+      }
+    },
+    "undo": {
+      "name": "Annuler la dernière action",
+      "description": "Annule le dernier changement d'étoiles.",
+      "fields": {
+        "pin": {
+          "name": "PIN",
+          "description": "Code parent (seulement depuis un compte non parent verrouillé)"
+        }
+      }
+    },
+    "unlock": {
+      "name": "Déverrouiller",
+      "description": "Déverrouille les boutons avec le code parent.",
+      "fields": {
+        "pin": {
+          "name": "PIN",
+          "description": "Code parent (seulement depuis un compte non parent verrouillé)"
+        }
+      }
+    },
+    "lock": {
+      "name": "Verrouiller",
+      "description": "Reverrouille les boutons."
+    },
+    "reset_week": {
+      "name": "Nouvelle semaine",
+      "description": "Enregistre le récap et remet les étoiles à zéro."
+    }
+  }
+}

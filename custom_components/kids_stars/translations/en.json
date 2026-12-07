@@ -1,0 +1,254 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kids Stars",
+        "description": "Give stars for chores, take some away for misbehaviour, let kids spend them on rewards.",
+        "data": {
+          "kids": "Kids (comma separated)",
+          "pin": "Parent PIN (4–8 digits)",
+          "weekly_points": "Stars at the start of each week",
+          "reward_goal": "Stars needed for the weekly reward",
+          "preset": "Language of the default tasks"
+        },
+        "data_description": {
+          "kids": "Example: Emma, Leo. You can edit avatars and colours later.",
+          "pin": "Kids need this code on a shared tablet. Leave empty to disable."
+        }
+      }
+    },
+    "error": {
+      "no_kids": "Enter at least one name.",
+      "invalid_pin": "The PIN must be 4 to 8 digits."
+    },
+    "abort": {
+      "single_instance_allowed": "Kids Stars is already set up.",
+      "already_configured": "Kids Stars is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kids Stars",
+        "menu_options": {
+          "kids": "Kids",
+          "tasks": "Tasks (buttons)",
+          "settings": "Settings"
+        }
+      },
+      "kids": {
+        "title": "Kids",
+        "menu_options": {
+          "add_kid": "Add a kid",
+          "pick_kid": "Edit a kid",
+          "remove_kid": "Remove a kid"
+        }
+      },
+      "tasks": {
+        "title": "Tasks (buttons)",
+        "menu_options": {
+          "add_task": "Add a task",
+          "pick_task": "Edit a task",
+          "remove_task": "Remove a task"
+        }
+      },
+      "add_kid": {
+        "title": "Add a kid",
+        "data": {
+          "name": "Name",
+          "avatar": "Avatar (emoji)",
+          "color": "Colour"
+        }
+      },
+      "pick_kid": {
+        "title": "Edit a kid",
+        "data": {
+          "kid": "Kid"
+        }
+      },
+      "edit_kid": {
+        "title": "Edit {name}",
+        "data": {
+          "name": "Name",
+          "avatar": "Avatar (emoji)",
+          "color": "Colour",
+          "points": "Current stars"
+        }
+      },
+      "remove_kid": {
+        "title": "Remove a kid",
+        "data": {
+          "kid": "Kid"
+        }
+      },
+      "add_task": {
+        "title": "Add a task",
+        "data": {
+          "name": "Name",
+          "category": "Type",
+          "points": "Stars",
+          "icon": "Icon",
+          "color": "Colour"
+        }
+      },
+      "pick_task": {
+        "title": "Edit a task",
+        "data": {
+          "task": "Task"
+        }
+      },
+      "edit_task": {
+        "title": "Edit {name}",
+        "data": {
+          "name": "Name",
+          "category": "Type",
+          "points": "Stars",
+          "icon": "Icon",
+          "color": "Colour",
+          "position": "Order"
+        }
+      },
+      "remove_task": {
+        "title": "Remove a task",
+        "data": {
+          "task": "Task"
+        }
+      },
+      "settings": {
+        "title": "Settings",
+        "data": {
+          "pin": "Parent PIN (4–8 digits)",
+          "weekly_points": "Stars at the start of each week",
+          "reward_goal": "Stars needed for the weekly reward",
+          "reset_weekday": "Weekly reset day",
+          "reset_time": "Weekly reset time",
+          "unlock_minutes": "Stay unlocked after the PIN (minutes)",
+          "parent_users": "Parent accounts (no PIN needed)"
+        },
+        "data_description": {
+          "pin": "Kids need this code on a shared tablet. Leave empty to disable.",
+          "parent_users": "If empty, Home Assistant administrators are treated as parents."
+        }
+      }
+    },
+    "error": {
+      "invalid_pin": "The PIN must be 4 to 8 digits."
+    },
+    "abort": {
+      "no_kids": "There are no kids yet.",
+      "no_tasks": "There are no tasks yet."
+    }
+  },
+  "selector": {
+    "weekday": {
+      "options": {
+        "0": "Monday",
+        "1": "Tuesday",
+        "2": "Wednesday",
+        "3": "Thursday",
+        "4": "Friday",
+        "5": "Saturday",
+        "6": "Sunday"
+      }
+    },
+    "category": {
+      "options": {
+        "earn": "Earn stars (good deed)",
+        "lose": "Lose stars (misbehaviour)",
+        "spend": "Spend stars (reward)"
+      }
+    },
+    "preset": {
+      "options": {
+        "en": "English",
+        "fr": "Français",
+        "de": "Deutsch",
+        "es": "Español"
+      }
+    },
+    "position": {
+      "options": {
+        "keep": "Keep position",
+        "up": "Move up",
+        "down": "Move down"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "stars": {
+        "name": "Stars"
+      }
+    }
+  },
+  "services": {
+    "apply_task": {
+      "name": "Apply a task",
+      "description": "Apply one of the configured tasks to a kid.",
+      "fields": {
+        "kid": {
+          "name": "Kid",
+          "description": "Kid name or id"
+        },
+        "task_id": {
+          "name": "Task",
+          "description": "Task id"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "Parent PIN (only needed from a locked, non-parent account)"
+        }
+      }
+    },
+    "adjust_points": {
+      "name": "Adjust stars",
+      "description": "Add or remove stars with a free reason.",
+      "fields": {
+        "kid": {
+          "name": "Kid",
+          "description": "Kid name or id"
+        },
+        "points": {
+          "name": "Stars",
+          "description": "Stars (+/-)"
+        },
+        "reason": {
+          "name": "Reason",
+          "description": "Reason"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "Parent PIN (only needed from a locked, non-parent account)"
+        }
+      }
+    },
+    "undo": {
+      "name": "Undo last action",
+      "description": "Cancel the last star change.",
+      "fields": {
+        "pin": {
+          "name": "PIN",
+          "description": "Parent PIN (only needed from a locked, non-parent account)"
+        }
+      }
+    },
+    "unlock": {
+      "name": "Unlock",
+      "description": "Unlock the buttons with the parent PIN.",
+      "fields": {
+        "pin": {
+          "name": "PIN",
+          "description": "Parent PIN (only needed from a locked, non-parent account)"
+        }
+      }
+    },
+    "lock": {
+      "name": "Lock",
+      "description": "Lock the buttons again."
+    },
+    "reset_week": {
+      "name": "Start a new week",
+      "description": "Save the weekly recap and reset everyone's stars."
+    }
+  }
+}

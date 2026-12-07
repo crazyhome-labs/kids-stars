@@ -1,0 +1,254 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kids Stars",
+        "description": "Da estrellas por las tareas, quita algunas por portarse mal y deja que las cambien por premios.",
+        "data": {
+          "kids": "Niños (separados por comas)",
+          "pin": "PIN de padres (4–8 dígitos)",
+          "weekly_points": "Estrellas al empezar cada semana",
+          "reward_goal": "Estrellas necesarias para el premio semanal",
+          "preset": "Idioma de las tareas por defecto"
+        },
+        "data_description": {
+          "kids": "Ejemplo: Emma, Leo. Avatares y colores editables después.",
+          "pin": "Necesario en una tablet compartida. Déjalo vacío para desactivarlo."
+        }
+      }
+    },
+    "error": {
+      "no_kids": "Escribe al menos un nombre.",
+      "invalid_pin": "El PIN debe tener de 4 a 8 dígitos."
+    },
+    "abort": {
+      "single_instance_allowed": "Kids Stars ya está configurado.",
+      "already_configured": "Kids Stars ya está configurado."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kids Stars",
+        "menu_options": {
+          "kids": "Niños",
+          "tasks": "Tareas (botones)",
+          "settings": "Ajustes"
+        }
+      },
+      "kids": {
+        "title": "Niños",
+        "menu_options": {
+          "add_kid": "Añadir un niño",
+          "pick_kid": "Editar un niño",
+          "remove_kid": "Eliminar un niño"
+        }
+      },
+      "tasks": {
+        "title": "Tareas (botones)",
+        "menu_options": {
+          "add_task": "Añadir una tarea",
+          "pick_task": "Editar una tarea",
+          "remove_task": "Eliminar una tarea"
+        }
+      },
+      "add_kid": {
+        "title": "Añadir un niño",
+        "data": {
+          "name": "Nombre",
+          "avatar": "Avatar (emoji)",
+          "color": "Color"
+        }
+      },
+      "pick_kid": {
+        "title": "Editar un niño",
+        "data": {
+          "kid": "Niño"
+        }
+      },
+      "edit_kid": {
+        "title": "Editar {name}",
+        "data": {
+          "name": "Nombre",
+          "avatar": "Avatar (emoji)",
+          "color": "Color",
+          "points": "Estrellas actuales"
+        }
+      },
+      "remove_kid": {
+        "title": "Eliminar un niño",
+        "data": {
+          "kid": "Niño"
+        }
+      },
+      "add_task": {
+        "title": "Añadir una tarea",
+        "data": {
+          "name": "Nombre",
+          "category": "Tipo",
+          "points": "Estrellas",
+          "icon": "Icono",
+          "color": "Color"
+        }
+      },
+      "pick_task": {
+        "title": "Editar una tarea",
+        "data": {
+          "task": "Tarea"
+        }
+      },
+      "edit_task": {
+        "title": "Editar {name}",
+        "data": {
+          "name": "Nombre",
+          "category": "Tipo",
+          "points": "Estrellas",
+          "icon": "Icono",
+          "color": "Color",
+          "position": "Orden"
+        }
+      },
+      "remove_task": {
+        "title": "Eliminar una tarea",
+        "data": {
+          "task": "Tarea"
+        }
+      },
+      "settings": {
+        "title": "Ajustes",
+        "data": {
+          "pin": "PIN de padres (4–8 dígitos)",
+          "weekly_points": "Estrellas al empezar cada semana",
+          "reward_goal": "Estrellas necesarias para el premio semanal",
+          "reset_weekday": "Día de reinicio semanal",
+          "reset_time": "Hora de reinicio semanal",
+          "unlock_minutes": "Seguir desbloqueado tras el PIN (minutos)",
+          "parent_users": "Cuentas de padres (sin PIN)"
+        },
+        "data_description": {
+          "pin": "Necesario en una tablet compartida. Déjalo vacío para desactivarlo.",
+          "parent_users": "Si está vacío, los administradores de Home Assistant cuentan como padres."
+        }
+      }
+    },
+    "error": {
+      "invalid_pin": "El PIN debe tener de 4 a 8 dígitos."
+    },
+    "abort": {
+      "no_kids": "Todavía no hay niños.",
+      "no_tasks": "Todavía no hay tareas."
+    }
+  },
+  "selector": {
+    "weekday": {
+      "options": {
+        "0": "Lunes",
+        "1": "Martes",
+        "2": "Miércoles",
+        "3": "Jueves",
+        "4": "Viernes",
+        "5": "Sábado",
+        "6": "Domingo"
+      }
+    },
+    "category": {
+      "options": {
+        "earn": "Ganar estrellas (buena acción)",
+        "lose": "Perder estrellas (portarse mal)",
+        "spend": "Gastar estrellas (premio)"
+      }
+    },
+    "preset": {
+      "options": {
+        "en": "English",
+        "fr": "Français",
+        "de": "Deutsch",
+        "es": "Español"
+      }
+    },
+    "position": {
+      "options": {
+        "keep": "Mantener posición",
+        "up": "Subir",
+        "down": "Bajar"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "stars": {
+        "name": "Estrellas"
+      }
+    }
+  },
+  "services": {
+    "apply_task": {
+      "name": "Aplicar una tarea",
+      "description": "Aplica una de las tareas configuradas a un niño.",
+      "fields": {
+        "kid": {
+          "name": "Niño",
+          "description": "Nombre o id del niño"
+        },
+        "task_id": {
+          "name": "Tarea",
+          "description": "Id de la tarea"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "PIN de padres (solo desde una cuenta no parental bloqueada)"
+        }
+      }
+    },
+    "adjust_points": {
+      "name": "Ajustar estrellas",
+      "description": "Añade o quita estrellas con un motivo libre.",
+      "fields": {
+        "kid": {
+          "name": "Niño",
+          "description": "Nombre o id del niño"
+        },
+        "points": {
+          "name": "Estrellas",
+          "description": "Estrellas (+/-)"
+        },
+        "reason": {
+          "name": "Motivo",
+          "description": "Motivo"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "PIN de padres (solo desde una cuenta no parental bloqueada)"
+        }
+      }
+    },
+    "undo": {
+      "name": "Deshacer la última acción",
+      "description": "Anula el último cambio de estrellas.",
+      "fields": {
+        "pin": {
+          "name": "PIN",
+          "description": "PIN de padres (solo desde una cuenta no parental bloqueada)"
+        }
+      }
+    },
+    "unlock": {
+      "name": "Desbloquear",
+      "description": "Desbloquea los botones con el PIN de padres.",
+      "fields": {
+        "pin": {
+          "name": "PIN",
+          "description": "PIN de padres (solo desde una cuenta no parental bloqueada)"
+        }
+      }
+    },
+    "lock": {
+      "name": "Bloquear",
+      "description": "Vuelve a bloquear los botones."
+    },
+    "reset_week": {
+      "name": "Nueva semana",
+      "description": "Guarda el resumen semanal y reinicia las estrellas."
+    }
+  }
+}

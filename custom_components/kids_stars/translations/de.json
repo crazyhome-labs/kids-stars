@@ -1,0 +1,254 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kids Stars",
+        "description": "Sterne für Aufgaben vergeben, bei Unfug abziehen und gegen Belohnungen eintauschen lassen.",
+        "data": {
+          "kids": "Kinder (durch Komma getrennt)",
+          "pin": "Eltern-PIN (4–8 Ziffern)",
+          "weekly_points": "Sterne zu Wochenbeginn",
+          "reward_goal": "Sterne für die Wochenbelohnung",
+          "preset": "Sprache der Standardaufgaben"
+        },
+        "data_description": {
+          "kids": "Beispiel: Emma, Leo. Avatare und Farben später änderbar.",
+          "pin": "Auf einem gemeinsamen Tablet nötig. Leer lassen zum Deaktivieren."
+        }
+      }
+    },
+    "error": {
+      "no_kids": "Mindestens einen Namen eingeben.",
+      "invalid_pin": "Die PIN muss 4 bis 8 Ziffern haben."
+    },
+    "abort": {
+      "single_instance_allowed": "Kids Stars ist bereits eingerichtet.",
+      "already_configured": "Kids Stars ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Kids Stars",
+        "menu_options": {
+          "kids": "Kinder",
+          "tasks": "Aufgaben (Tasten)",
+          "settings": "Einstellungen"
+        }
+      },
+      "kids": {
+        "title": "Kinder",
+        "menu_options": {
+          "add_kid": "Kind hinzufügen",
+          "pick_kid": "Kind bearbeiten",
+          "remove_kid": "Kind entfernen"
+        }
+      },
+      "tasks": {
+        "title": "Aufgaben (Tasten)",
+        "menu_options": {
+          "add_task": "Aufgabe hinzufügen",
+          "pick_task": "Aufgabe bearbeiten",
+          "remove_task": "Aufgabe entfernen"
+        }
+      },
+      "add_kid": {
+        "title": "Kind hinzufügen",
+        "data": {
+          "name": "Name",
+          "avatar": "Avatar (Emoji)",
+          "color": "Farbe"
+        }
+      },
+      "pick_kid": {
+        "title": "Kind bearbeiten",
+        "data": {
+          "kid": "Kind"
+        }
+      },
+      "edit_kid": {
+        "title": "{name} bearbeiten",
+        "data": {
+          "name": "Name",
+          "avatar": "Avatar (Emoji)",
+          "color": "Farbe",
+          "points": "Aktuelle Sterne"
+        }
+      },
+      "remove_kid": {
+        "title": "Kind entfernen",
+        "data": {
+          "kid": "Kind"
+        }
+      },
+      "add_task": {
+        "title": "Aufgabe hinzufügen",
+        "data": {
+          "name": "Name",
+          "category": "Art",
+          "points": "Sterne",
+          "icon": "Symbol",
+          "color": "Farbe"
+        }
+      },
+      "pick_task": {
+        "title": "Aufgabe bearbeiten",
+        "data": {
+          "task": "Aufgabe"
+        }
+      },
+      "edit_task": {
+        "title": "{name} bearbeiten",
+        "data": {
+          "name": "Name",
+          "category": "Art",
+          "points": "Sterne",
+          "icon": "Symbol",
+          "color": "Farbe",
+          "position": "Reihenfolge"
+        }
+      },
+      "remove_task": {
+        "title": "Aufgabe entfernen",
+        "data": {
+          "task": "Aufgabe"
+        }
+      },
+      "settings": {
+        "title": "Einstellungen",
+        "data": {
+          "pin": "Eltern-PIN (4–8 Ziffern)",
+          "weekly_points": "Sterne zu Wochenbeginn",
+          "reward_goal": "Sterne für die Wochenbelohnung",
+          "reset_weekday": "Wochentag für den Neustart",
+          "reset_time": "Uhrzeit für den Neustart",
+          "unlock_minutes": "Nach der PIN entsperrt bleiben (Minuten)",
+          "parent_users": "Eltern-Konten (ohne PIN)"
+        },
+        "data_description": {
+          "pin": "Auf einem gemeinsamen Tablet nötig. Leer lassen zum Deaktivieren.",
+          "parent_users": "Wenn leer, gelten Home-Assistant-Administratoren als Eltern."
+        }
+      }
+    },
+    "error": {
+      "invalid_pin": "Die PIN muss 4 bis 8 Ziffern haben."
+    },
+    "abort": {
+      "no_kids": "Noch keine Kinder.",
+      "no_tasks": "Noch keine Aufgaben."
+    }
+  },
+  "selector": {
+    "weekday": {
+      "options": {
+        "0": "Montag",
+        "1": "Dienstag",
+        "2": "Mittwoch",
+        "3": "Donnerstag",
+        "4": "Freitag",
+        "5": "Samstag",
+        "6": "Sonntag"
+      }
+    },
+    "category": {
+      "options": {
+        "earn": "Sterne verdienen (gute Tat)",
+        "lose": "Sterne verlieren (Unfug)",
+        "spend": "Sterne ausgeben (Belohnung)"
+      }
+    },
+    "preset": {
+      "options": {
+        "en": "English",
+        "fr": "Français",
+        "de": "Deutsch",
+        "es": "Español"
+      }
+    },
+    "position": {
+      "options": {
+        "keep": "Position behalten",
+        "up": "Nach oben",
+        "down": "Nach unten"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "stars": {
+        "name": "Sterne"
+      }
+    }
+  },
+  "services": {
+    "apply_task": {
+      "name": "Aufgabe anwenden",
+      "description": "Wendet eine konfigurierte Aufgabe auf ein Kind an.",
+      "fields": {
+        "kid": {
+          "name": "Kind",
+          "description": "Name oder ID des Kindes"
+        },
+        "task_id": {
+          "name": "Aufgabe",
+          "description": "Aufgaben-ID"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "Eltern-PIN (nur von einem gesperrten Nicht-Eltern-Konto)"
+        }
+      }
+    },
+    "adjust_points": {
+      "name": "Sterne anpassen",
+      "description": "Sterne mit freiem Grund hinzufügen oder abziehen.",
+      "fields": {
+        "kid": {
+          "name": "Kind",
+          "description": "Name oder ID des Kindes"
+        },
+        "points": {
+          "name": "Sterne",
+          "description": "Sterne (+/-)"
+        },
+        "reason": {
+          "name": "Grund",
+          "description": "Grund"
+        },
+        "pin": {
+          "name": "PIN",
+          "description": "Eltern-PIN (nur von einem gesperrten Nicht-Eltern-Konto)"
+        }
+      }
+    },
+    "undo": {
+      "name": "Letzte Aktion rückgängig",
+      "description": "Macht die letzte Änderung rückgängig.",
+      "fields": {
+        "pin": {
+          "name": "PIN",
+          "description": "Eltern-PIN (nur von einem gesperrten Nicht-Eltern-Konto)"
+        }
+      }
+    },
+    "unlock": {
+      "name": "Entsperren",
+      "description": "Entsperrt die Tasten mit der Eltern-PIN.",
+      "fields": {
+        "pin": {
+          "name": "PIN",
+          "description": "Eltern-PIN (nur von einem gesperrten Nicht-Eltern-Konto)"
+        }
+      }
+    },
+    "lock": {
+      "name": "Sperren",
+      "description": "Sperrt die Tasten wieder."
+    },
+    "reset_week": {
+      "name": "Neue Woche",
+      "description": "Speichert den Wochenrückblick und setzt die Sterne zurück."
+    }
+  }
+}
