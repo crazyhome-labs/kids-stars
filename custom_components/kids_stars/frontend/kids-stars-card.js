@@ -774,6 +774,7 @@ class KidsStarsCard extends HTMLElement {
     const c = this._editor.crop;
     const box = this._$editor.querySelector(".cbox");
     const range = this._$editor.querySelector(".czr");
+    if (!box) return;
     const pts = new Map();
     let last = null; let pinch = null;
     const zoomTo = (z, cx = c.V / 2, cy = c.V / 2) => {
