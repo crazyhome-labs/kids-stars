@@ -3,7 +3,7 @@
  * through the `kids_stars/subscribe` websocket command; parent edits go
  * through `kids_stars/edit` (parent account or parent PIN required).
  */
-const KS_VERSION = "0.2.2";
+const KS_VERSION = "0.2.3";
 
 const I18N = {
   en: {
@@ -86,6 +86,7 @@ const I18N = {
 
 const I18N_V2 = {
   en: {
+    crop_hint: "Drag to move, pinch or slide to zoom: put the face in the circle.", crop_ok: "Use this photo",
     parent: "⚙️ Parents", kids_tab: "👧 Kids", tasks_tab: "🟢🔴 Tasks", shop_tab: "🎁 Shop",
     add: "＋ Add", save: "Save", cancel: "Cancel", del: "Delete", confirm_del: "Sure?",
     name: "Name", avatar: "Avatar", emoji: "Emoji", photo: "Photo", person: "HA person", color: "Colour",
@@ -100,6 +101,7 @@ const I18N_V2 = {
     mode_full: "Star chart", mode_recap: "Weekly recap only", empty_list: "Nothing here yet.",
   },
   fr: {
+    crop_hint: "Glisse pour déplacer, pince ou utilise le curseur pour zoomer : mets le visage dans le cercle.", crop_ok: "Utiliser cette photo",
     parent: "⚙️ Parents", kids_tab: "👧 Enfants", tasks_tab: "🟢🔴 Cases", shop_tab: "🎁 Boutique",
     add: "＋ Ajouter", save: "Enregistrer", cancel: "Annuler", del: "Supprimer", confirm_del: "Sûr ?",
     name: "Nom", avatar: "Avatar", emoji: "Emoji", photo: "Photo", person: "Personne HA", color: "Couleur",
@@ -114,6 +116,7 @@ const I18N_V2 = {
     mode_full: "Tableau d'étoiles", mode_recap: "Récap de la semaine seul", empty_list: "Rien pour l'instant.",
   },
   de: {
+    crop_hint: "Ziehen zum Verschieben, Finger oder Regler zum Zoomen: Gesicht in den Kreis.", crop_ok: "Dieses Foto verwenden",
     parent: "⚙️ Eltern", kids_tab: "👧 Kinder", tasks_tab: "🟢🔴 Aufgaben", shop_tab: "🎁 Shop",
     add: "＋ Hinzufügen", save: "Speichern", cancel: "Abbrechen", del: "Löschen", confirm_del: "Sicher?",
     name: "Name", avatar: "Avatar", emoji: "Emoji", photo: "Foto", person: "HA-Person", color: "Farbe",
@@ -128,6 +131,7 @@ const I18N_V2 = {
     mode_full: "Sternentafel", mode_recap: "Nur Wochenrückblick", empty_list: "Noch nichts da.",
   },
   es: {
+    crop_hint: "Arrastra para mover, pellizca o usa el control para hacer zoom: pon la cara en el círculo.", crop_ok: "Usar esta foto",
     parent: "⚙️ Padres", kids_tab: "👧 Niños", tasks_tab: "🟢🔴 Tareas", shop_tab: "🎁 Tienda",
     add: "＋ Añadir", save: "Guardar", cancel: "Cancelar", del: "Eliminar", confirm_del: "¿Seguro?",
     name: "Nombre", avatar: "Avatar", emoji: "Emoji", photo: "Foto", person: "Persona HA", color: "Color",
@@ -607,13 +611,14 @@ class KidsStarsCard extends HTMLElement {
     if (!e || !this._data) { this._$editor.innerHTML = ""; return; }
     const tabs = ["kids", "tasks", "shop"].map((t) =>
       `<button class="etab ${e.tab === t ? "on" : ""}" data-etab="${t}">${this._t(`${t}_tab`)}</button>`).join("");
-    const body = e.form ? (e.form.kind === "kid" ? this._kidForm(e.form) : this._taskForm(e.form)) : this._list(e.tab);
+    const body = e.crop ? this._cropHtml() : e.form ? (e.form.kind === "kid" ? this._kidForm(e.form) : this._taskForm(e.form)) : this._list(e.tab);
     this._$editor.innerHTML = `<div class="ov edov"><div class="ed">
       <button class="px" data-act="close-editor">✖</button>
       <div class="edh">${this._t("parent")}</div>
       <div class="etabs">${tabs}</div>
       <div class="edb">${body}</div>
     </div></div>`;
+    if (e.crop) this._wireCrop();
     // Wire the HA icon picker (a real HA element) when present.
     const picker = this._$editor.querySelector("ha-icon-picker");
     if (picker) {
@@ -716,6 +721,7 @@ class KidsStarsCard extends HTMLElement {
   async _upload(field, file) {
     const f = this._editor.form;
     if (!file) return;
+    if (field === "photo") { this._startCrop(file); return; }
     f.uploading = true; this._renderEditor();
     try {
       const dataUrl = await this._resize(file, 512);
@@ -725,6 +731,97 @@ class KidsStarsCard extends HTMLElement {
     } catch (e) {
       f.uploading = false; this._renderEditor(); this._showToast(this._t("error", { e: e.message || e }));
     }
+  }
+
+  // ------------------------------------------------- round photo cropper
+  _startCrop(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const V = 280;
+        const base = Math.max(V / img.width, V / img.height);
+        this._editor.crop = { img, V, base, zoom: 1, x: (V - img.width * base) / 2, y: (V - img.height * base) / 2 };
+        this._renderEditor();
+      };
+      img.onerror = () => this._showToast(this._t("error", { e: "image" }));
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  _cropHtml() {
+    const c = this._editor.crop;
+    return `<div class="crop">
+      <div class="chint">${this._t("crop_hint")}</div>
+      <div class="cbox" style="width:${c.V}px;height:${c.V}px"><img class="cimg" src="${esc(c.img.src)}" alt="" draggable="false"><div class="cmask"></div></div>
+      <div class="czoom">🔍<input type="range" min="1" max="4" step="0.01" value="${c.zoom}" class="czr"></div>
+      <div class="fbtn"><button class="ghost" data-act="crop-cancel">${this._t("cancel")}</button><button class="primary" data-act="crop-ok">${this._t("crop_ok")}</button></div>
+    </div>`;
+  }
+
+  _cropApply() {
+    const c = this._editor.crop;
+    const s = c.base * c.zoom;
+    const w = c.img.width * s; const h = c.img.height * s;
+    c.x = Math.min(0, Math.max(c.V - w, c.x));
+    c.y = Math.min(0, Math.max(c.V - h, c.y));
+    const el = this._$editor.querySelector(".cimg");
+    if (el) { el.style.width = `${w}px`; el.style.height = `${h}px`; el.style.transform = `translate(${c.x}px,${c.y}px)`; }
+  }
+
+  _wireCrop() {
+    const c = this._editor.crop;
+    const box = this._$editor.querySelector(".cbox");
+    const range = this._$editor.querySelector(".czr");
+    const pts = new Map();
+    let last = null; let pinch = null;
+    const zoomTo = (z, cx = c.V / 2, cy = c.V / 2) => {
+      const old = c.base * c.zoom;
+      c.zoom = Math.min(4, Math.max(1, z));
+      const nw = c.base * c.zoom;
+      // keep the point under the fingers in place
+      c.x = cx - ((cx - c.x) * nw) / old;
+      c.y = cy - ((cy - c.y) * nw) / old;
+      if (range) range.value = c.zoom;
+      this._cropApply();
+    };
+    box.addEventListener("pointerdown", (ev) => { box.setPointerCapture(ev.pointerId); pts.set(ev.pointerId, [ev.clientX, ev.clientY]); last = [ev.clientX, ev.clientY]; });
+    box.addEventListener("pointermove", (ev) => {
+      if (!pts.has(ev.pointerId)) return;
+      pts.set(ev.pointerId, [ev.clientX, ev.clientY]);
+      if (pts.size === 2) {
+        const [a, b] = [...pts.values()];
+        const d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        const r = box.getBoundingClientRect();
+        if (pinch) zoomTo(c.zoom * (d / pinch), (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top);
+        pinch = d;
+        return;
+      }
+      if (last) { c.x += ev.clientX - last[0]; c.y += ev.clientY - last[1]; this._cropApply(); }
+      last = [ev.clientX, ev.clientY];
+    });
+    const end = (ev) => { pts.delete(ev.pointerId); pinch = null; last = pts.size ? [...pts.values()][0] : null; };
+    box.addEventListener("pointerup", end);
+    box.addEventListener("pointercancel", end);
+    box.addEventListener("wheel", (ev) => { ev.preventDefault(); const r = box.getBoundingClientRect(); zoomTo(c.zoom * (ev.deltaY < 0 ? 1.08 : 0.92), ev.clientX - r.left, ev.clientY - r.top); }, { passive: false });
+    if (range) range.addEventListener("input", () => zoomTo(parseFloat(range.value)));
+    this._cropApply();
+  }
+
+  _cropDone() {
+    const c = this._editor.crop;
+    const OUT = 512; const k = OUT / c.V; const s = c.base * c.zoom;
+    const cv = document.createElement("canvas");
+    cv.width = OUT; cv.height = OUT;
+    cv.getContext("2d").drawImage(c.img, c.x * k, c.y * k, c.img.width * s * k, c.img.height * s * k);
+    const dataUrl = cv.toDataURL("image/jpeg", 0.88);
+    const f = this._editor.form;
+    this._editor.crop = null;
+    f.uploading = true; this._renderEditor();
+    this._guarded(this._t("pin_parent"), (pin) => this._edit({ action: "upload", data: dataUrl, ...(pin ? { pin } : {}) }), (r) => {
+      f.photo = r.url; f.uploading = false; this._renderEditor();
+    });
   }
 
   _resize(file, max) {
@@ -809,6 +906,8 @@ class KidsStarsCard extends HTMLElement {
       case "close-editor": this._editor = null; this._renderEditor(); break;
       case "form-cancel": this._editor.form = null; this._renderEditor(); break;
       case "form-save": this._saveForm(); break;
+      case "crop-ok": this._cropDone(); break;
+      case "crop-cancel": this._editor.crop = null; this._renderEditor(); break;
       case "rm-img": this._editor.form.image = ""; this._renderEditor(); break;
       default: break;
     }
@@ -1018,6 +1117,13 @@ const CSS_V2 = `
 .emogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;max-height:220px;overflow:auto;padding:4px;border-radius:12px;background:rgba(127,127,127,.08)}
 .emob{font-size:26px;min-height:44px;border-radius:10px}
 .emob.on{background:var(--primary-color,#03a9f4)}
+.crop{display:grid;gap:12px;justify-items:center}
+.chint{text-align:center;font-weight:700;opacity:.85}
+.cbox{position:relative;overflow:hidden;border-radius:18px;touch-action:none;background:#000;cursor:grab;max-width:100%}
+.cimg{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;transform-origin:0 0}
+.cmask{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.6);border:3px solid #fff;pointer-events:none}
+.czoom{display:flex;align-items:center;gap:10px;width:280px;max-width:100%;font-size:20px}
+.czoom input{flex:1;height:32px}
 @keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(8deg)}}
 `;
 
