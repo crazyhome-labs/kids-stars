@@ -3,7 +3,7 @@
  * through the `kids_stars/subscribe` websocket command; parent edits go
  * through `kids_stars/edit` (parent account or parent PIN required).
  */
-const KS_VERSION = "0.2.3";
+const KS_VERSION = "0.2.4";
 
 const I18N = {
   en: {
@@ -96,7 +96,7 @@ const I18N_V2 = {
     voice_earn: "Well done {name}! Plus {n} stars", voice_lose: "Oh no {name}, minus {n}", voice_spend: "Enjoy {name}!",
     saved: "✅ Saved", error: "⚠️ Error: {e}", pin_parent: "Parent mode",
     cat_earn: "Earn", cat_lose: "Lose", cat_spend: "Reward",
-    ed_title: "Title (optional)", ed_theme: "Theme", ed_mode: "Display", ed_sounds: "Sounds", ed_voice: "Voice congratulations",
+    ed_title: "Title (optional)", ed_theme: "Theme", ed_mode: "Display", ed_sounds: "Sounds", ed_voice: "Voice congratulations", ed_reduce_motion: "Follow the device \"reduce motion\" setting",
     th_default: "Default", th_space: "Space", th_dino: "Dinosaurs", th_princess: "Princess", th_football: "Football", th_ocean: "Ocean",
     mode_full: "Star chart", mode_recap: "Weekly recap only", empty_list: "Nothing here yet.",
   },
@@ -111,7 +111,7 @@ const I18N_V2 = {
     voice_earn: "Bravo {name} ! Plus {n} étoiles", voice_lose: "Oh non {name}, moins {n}", voice_spend: "Profite bien {name} !",
     saved: "✅ Enregistré", error: "⚠️ Erreur : {e}", pin_parent: "Mode parent",
     cat_earn: "Gagner", cat_lose: "Perdre", cat_spend: "Récompense",
-    ed_title: "Titre (facultatif)", ed_theme: "Thème", ed_mode: "Affichage", ed_sounds: "Sons", ed_voice: "Félicitations vocales",
+    ed_title: "Titre (facultatif)", ed_theme: "Thème", ed_mode: "Affichage", ed_sounds: "Sons", ed_voice: "Félicitations vocales", ed_reduce_motion: "Respecter le réglage « réduire les animations » de l'appareil",
     th_default: "Par défaut", th_space: "Espace", th_dino: "Dinosaures", th_princess: "Princesse", th_football: "Foot", th_ocean: "Océan",
     mode_full: "Tableau d'étoiles", mode_recap: "Récap de la semaine seul", empty_list: "Rien pour l'instant.",
   },
@@ -126,7 +126,7 @@ const I18N_V2 = {
     voice_earn: "Super {name}! Plus {n} Sterne", voice_lose: "Oh nein {name}, minus {n}", voice_spend: "Viel Spaß {name}!",
     saved: "✅ Gespeichert", error: "⚠️ Fehler: {e}", pin_parent: "Elternmodus",
     cat_earn: "Verdienen", cat_lose: "Verlieren", cat_spend: "Belohnung",
-    ed_title: "Titel (optional)", ed_theme: "Thema", ed_mode: "Anzeige", ed_sounds: "Töne", ed_voice: "Gesprochenes Lob",
+    ed_title: "Titel (optional)", ed_theme: "Thema", ed_mode: "Anzeige", ed_sounds: "Töne", ed_voice: "Gesprochenes Lob", ed_reduce_motion: "Geräteeinstellung „Bewegung reduzieren“ beachten",
     th_default: "Standard", th_space: "Weltraum", th_dino: "Dinosaurier", th_princess: "Prinzessin", th_football: "Fußball", th_ocean: "Ozean",
     mode_full: "Sternentafel", mode_recap: "Nur Wochenrückblick", empty_list: "Noch nichts da.",
   },
@@ -141,7 +141,7 @@ const I18N_V2 = {
     voice_earn: "¡Bravo {name}! Más {n} estrellas", voice_lose: "Oh no {name}, menos {n}", voice_spend: "¡Disfruta {name}!",
     saved: "✅ Guardado", error: "⚠️ Error: {e}", pin_parent: "Modo padres",
     cat_earn: "Ganar", cat_lose: "Perder", cat_spend: "Premio",
-    ed_title: "Título (opcional)", ed_theme: "Tema", ed_mode: "Vista", ed_sounds: "Sonidos", ed_voice: "Felicitaciones por voz",
+    ed_title: "Título (opcional)", ed_theme: "Tema", ed_mode: "Vista", ed_sounds: "Sonidos", ed_voice: "Felicitaciones por voz", ed_reduce_motion: "Respetar el ajuste «reducir movimiento» del dispositivo",
     th_default: "Por defecto", th_space: "Espacio", th_dino: "Dinosaurios", th_princess: "Princesa", th_football: "Fútbol", th_ocean: "Océano",
     mode_full: "Tabla de estrellas", mode_recap: "Solo resumen semanal", empty_list: "Aún no hay nada.",
   },
@@ -378,7 +378,8 @@ class KidsStarsCard extends HTMLElement {
   _skeleton() {
     if (this._built) return;
     this._built = true;
-    this.shadowRoot.innerHTML = `<style>${CSS}${CSS_V2}</style><ha-card class="bare"><div id="main"></div></ha-card><div id="editor"></div><div id="overlay"></div>`;
+    this.shadowRoot.innerHTML = `<style>${CSS}${CSS_V2}</style><div id="root"><ha-card class="bare"><div id="main"></div></ha-card><div id="editor"></div><div id="overlay"></div></div>`;
+    this._$root = this.shadowRoot.getElementById("root");
     this._$main = this.shadowRoot.getElementById("main");
     this._$editor = this.shadowRoot.getElementById("editor");
     this._$overlay = this.shadowRoot.getElementById("overlay");
@@ -387,7 +388,11 @@ class KidsStarsCard extends HTMLElement {
     this.shadowRoot.addEventListener("change", (ev) => this._onInput(ev));
   }
 
-  _renderAll() { this._renderMain(); this._renderOverlay(); this._renderEditor(); }
+  _renderAll() {
+    // Animations always play unless the card option asks to follow the OS "reduce motion" setting.
+    if (this._$root) this._$root.className = this._config.reduce_motion ? "rm" : "";
+    this._renderMain(); this._renderOverlay(); this._renderEditor();
+  }
 
   // -------------------------------------------------------------- render
   _rank(p) {
@@ -954,6 +959,7 @@ class KidsStarsCardEditor extends HTMLElement {
       { name: "mode", selector: { select: { mode: "dropdown", options: [{ value: "full", label: this._t("mode_full") }, { value: "recap", label: this._t("mode_recap") }] } } },
       { name: "sounds", selector: { boolean: {} } },
       { name: "voice", selector: { boolean: {} } },
+      { name: "reduce_motion", selector: { boolean: {} } },
     ];
     this._form.computeLabel = (s) => this._t(`ed_${s.name}`);
   }
@@ -1055,7 +1061,8 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;-we
 @keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes bg{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 @keyframes grow{from{width:0}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.row,.rw,.fact,.day{opacity:1}}
+@media (prefers-reduced-motion:reduce){.rm *,.rm *::before,.rm *::after{animation:none!important;transition:none!important}.rm .row,.rm .rw,.rm .fact,.rm .day{opacity:1}}
+ha-icon{display:inline-flex}
 `;
 
 
