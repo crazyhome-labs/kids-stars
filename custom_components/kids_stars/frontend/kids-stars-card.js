@@ -3,7 +3,7 @@
  * through the `kids_stars/subscribe` websocket command; parent edits go
  * through `kids_stars/edit` (parent account or parent PIN required).
  */
-const KS_VERSION = "1.7";
+const KS_VERSION = "1.8";
 
 const I18N = {
   en: {
@@ -86,6 +86,7 @@ const I18N = {
 
 const I18N_V2 = {
   en: {
+    free_btn: "✏️ Bonus / malus", free_title: "Bonus / malus for {kid}", free_reason: "Reason (shown in the recap)", free_ph: "e.g. Helped grandma", free_give: "Give", free_take: "Take", free_ok: "Validate", free_need: "Write a reason",
     reset_all: "Start fresh (history, recap, stars)", reset_all_confirm: "Tap again: erase history and recap?", all_reset: "Fresh start ✅",
     b_bronze: "Bronze", b_silver: "Silver", b_gold: "Gold", b_diamond: "Diamond", b_rocket: "Rocket", b_crown: "Crown", reset_badges: "Reset badges", badges_reset: "Badges reset ✅", reset_badges_confirm: "Tap again to reset all badges",
     crop_hint: "Drag to move, pinch or slide to zoom: put the face in the circle.", crop_ok: "Use this photo",
@@ -103,6 +104,7 @@ const I18N_V2 = {
     mode_full: "Star chart", mode_recap: "Weekly recap only", empty_list: "Nothing here yet.",
   },
   fr: {
+    free_btn: "✏️ Bonus / malus", free_title: "Bonus / malus pour {kid}", free_reason: "Motif (visible dans le récap)", free_ph: "ex. A aidé mamie", free_give: "Donner", free_take: "Retirer", free_ok: "Valider", free_need: "Écris un motif",
     reset_all: "Tout recommencer (historique, récap, étoiles)", reset_all_confirm: "Touche encore : effacer historique et récap ?", all_reset: "Tout est remis à zéro ✅",
     b_bronze: "Bronze", b_silver: "Argent", b_gold: "Or", b_diamond: "Diamant", b_rocket: "Fusée", b_crown: "Couronne", reset_badges: "Remettre les badges à zéro", badges_reset: "Badges remis à zéro ✅", reset_badges_confirm: "Touche encore pour tout remettre à zéro",
     crop_hint: "Glisse pour déplacer, pince ou utilise le curseur pour zoomer : mets le visage dans le cercle.", crop_ok: "Utiliser cette photo",
@@ -120,6 +122,7 @@ const I18N_V2 = {
     mode_full: "Tableau d'étoiles", mode_recap: "Récap de la semaine seul", empty_list: "Rien pour l'instant.",
   },
   de: {
+    free_btn: "✏️ Bonus / Malus", free_title: "Bonus / Malus für {kid}", free_reason: "Grund (im Rückblick sichtbar)", free_ph: "z. B. Oma geholfen", free_give: "Geben", free_take: "Abziehen", free_ok: "Bestätigen", free_need: "Gib einen Grund ein",
     reset_all: "Neu starten (Verlauf, Rückblick, Sterne)", reset_all_confirm: "Nochmal tippen: Verlauf und Rückblick löschen?", all_reset: "Alles zurückgesetzt ✅",
     b_bronze: "Bronze", b_silver: "Silber", b_gold: "Gold", b_diamond: "Diamant", b_rocket: "Rakete", b_crown: "Krone", reset_badges: "Abzeichen zurücksetzen", badges_reset: "Abzeichen zurückgesetzt ✅", reset_badges_confirm: "Nochmal tippen zum Zurücksetzen",
     crop_hint: "Ziehen zum Verschieben, Finger oder Regler zum Zoomen: Gesicht in den Kreis.", crop_ok: "Dieses Foto verwenden",
@@ -137,6 +140,7 @@ const I18N_V2 = {
     mode_full: "Sternentafel", mode_recap: "Nur Wochenrückblick", empty_list: "Noch nichts da.",
   },
   es: {
+    free_btn: "✏️ Bonus / castigo", free_title: "Bonus / castigo para {kid}", free_reason: "Motivo (visible en el resumen)", free_ph: "ej. Ayudó a la abuela", free_give: "Dar", free_take: "Quitar", free_ok: "Validar", free_need: "Escribe un motivo",
     reset_all: "Empezar de cero (historial, resumen, estrellas)", reset_all_confirm: "Toca otra vez: ¿borrar historial y resumen?", all_reset: "Todo reiniciado ✅",
     b_bronze: "Bronce", b_silver: "Plata", b_gold: "Oro", b_diamond: "Diamante", b_rocket: "Cohete", b_crown: "Corona", reset_badges: "Reiniciar insignias", badges_reset: "Insignias reiniciadas ✅", reset_badges_confirm: "Toca otra vez para reiniciar todo",
     crop_hint: "Arrastra para mover, pellizca o usa el control para hacer zoom: pon la cara en el círculo.", crop_ok: "Usar esta foto",
@@ -337,6 +341,14 @@ class KidsStarsCard extends HTMLElement {
       d.history.push({ id: `h${Date.now()}`, kid: data.kid, task: t.id, name: t.name, icon: t.icon, cat: t.category, points: applied, balance: after, ts: new Date().toISOString() });
       setTimeout(() => this._onData({ ...d }), 0);
       return { success: true, points: applied, balance: after };
+    }
+    if (service === "adjust_points") {
+      const before = d.points[data.kid] || 0;
+      const after = Math.max(0, before + data.points);
+      d.points[data.kid] = after;
+      d.history.push({ id: `h${Date.now()}`, kid: data.kid, task: null, name: data.reason, icon: null, cat: data.points >= 0 ? "earn" : "lose", points: after - before, balance: after, ts: new Date().toISOString() });
+      setTimeout(() => this._onData({ ...d }), 0);
+      return { success: true, points: after - before, balance: after };
     }
     if (service === "undo") {
       const e = d.history.pop();
@@ -557,6 +569,7 @@ class KidsStarsCard extends HTMLElement {
       <div class="ht">🏆 ${esc(this._config.title || this._t("title"))} 🏆</div>
       <div class="hs">${n === 0 ? this._t("recap_today") : this._t("recap_in", { n })}</div>
       <div class="hb"><button class="recapb" data-act="recap">${this._t("open_recap")}</button>
+        <button class="parb" data-act="free">${this._t("free_btn")}</button>
         <button class="parb" data-act="parent">${this._t("parent")}</button>${lock}</div>
     </div>`;
   }
@@ -598,8 +611,45 @@ class KidsStarsCard extends HTMLElement {
     if (!this._$overlay) return;
     let h = "";
     if (this._recap && this._data && this._config.mode !== "recap") h += this._recapHtml(false);
+    if (this._free) h += this._freeHtml();
     if (this._pad) h += this._padHtml();
     this._$overlay.innerHTML = h;
+  }
+
+  _freeHtml() {
+    const f = this._free;
+    const kid = this._kid(this._sel) || {};
+    const nums = [1, 2, 3, 5, 10].map((n) => `<button class="seg ${f.n === n ? "on" : ""}" data-freen="${n}">${n}</button>`).join("");
+    return `<div class="ov freeov"><div class="pad free">
+      <button class="px" data-act="free-close">✖</button>
+      <div class="pt">${esc(this._t("free_title", { kid: `${kid.avatar && !kid.photo ? kid.avatar + " " : ""}${kid.name || ""}` }))}</div>
+      <div class="segs fsign"><button class="seg give ${f.sign > 0 ? "on" : ""}" data-freesign="1">➕ ${this._t("free_give")}</button>
+        <button class="seg take ${f.sign < 0 ? "on" : ""}" data-freesign="-1">➖ ${this._t("free_take")}</button></div>
+      <div class="segs fnum">${nums}</div>
+      <div class="fbig ${f.sign > 0 ? "plus" : "minus"}">${f.sign > 0 ? "+" : "−"}${f.n} ⭐</div>
+      <div class="ef"><span>${this._t("free_reason")}</span><input class="freer" maxlength="60" placeholder="${esc(this._t("free_ph"))}" value="${esc(f.reason)}"></div>
+      <div class="pm">${esc(f.msg || "")}</div>
+      <div class="fbtn"><button class="primary" data-act="free-ok">${this._t("free_ok")}</button></div>
+    </div></div>`;
+  }
+
+  _freeSubmit() {
+    const f = this._free;
+    const kid = this._kid(this._sel);
+    const input = this._$overlay.querySelector(".freer");
+    if (input) f.reason = input.value.trim();
+    if (!kid) { this._showToast(this._t("pick_kid")); return; }
+    if (!f.reason) { f.msg = this._t("free_need"); this._renderOverlay(); return; }
+    const points = f.sign * f.n;
+    this._guarded(`${kid.name} · ${f.reason} ${points > 0 ? "+" : ""}${points}`,
+      (pin) => this._service("adjust_points", { kid: kid.id, points, reason: f.reason, ...(pin ? { pin } : {}) }),
+      (r) => {
+        this._free = null; this._renderOverlay();
+        const kind = r.points > 0 ? "earn" : "lose";
+        this._sound(kind);
+        this._say(this._t(`voice_${kind}`, { name: kid.name, n: Math.abs(r.points) }));
+        this._showToast(`${kind === "earn" ? "🎉" : "😕"} ${kid.name} · ${f.reason} ${r.points > 0 ? "+" : ""}${r.points}`, true);
+      });
   }
 
   _padHtml() {
@@ -990,6 +1040,8 @@ class KidsStarsCard extends HTMLElement {
     if (d.editit) { const [k, id] = d.editit.split(":"); this._startForm(k, id, this._editor.tab); return; }
     if (d.delit) { const [k, id] = d.delit.split(":"); this._delete(k, id); return; }
     if (d.move) { const [k, id, dir] = d.move.split(":"); this._move(k, id, parseInt(dir, 10)); return; }
+    if (d.freen) { const i = this._$overlay.querySelector(".freer"); if (i) this._free.reason = i.value; this._free.n = parseInt(d.freen, 10); this._renderOverlay(); return; }
+    if (d.freesign) { const i = this._$overlay.querySelector(".freer"); if (i) this._free.reason = i.value; this._free.sign = parseInt(d.freesign, 10); this._renderOverlay(); return; }
     if (d.emoji) { this._editor.form.avatar = d.emoji; this._renderEditor(); return; }
     if (d.kmode) { this._editor.form.mode = d.kmode; this._renderEditor(); return; }
     if (d.cat) { this._editor.form.category = d.cat; this._renderEditor(); return; }
@@ -1002,6 +1054,9 @@ class KidsStarsCard extends HTMLElement {
       case "undo": this._toast = null; this._runUndo(); break;
       case "lock": this._service("lock", {}).catch(() => {}); break;
       case "parent": this._openEditor(); break;
+      case "free": this._free = { sign: 1, n: 1, reason: "", msg: "" }; this._renderOverlay(); setTimeout(() => this._$overlay.querySelector(".freer")?.focus(), 50); break;
+      case "free-close": this._free = null; this._renderOverlay(); break;
+      case "free-ok": this._freeSubmit(); break;
       case "close-editor": this._editor = null; this._renderEditor(); break;
       case "form-cancel": this._editor.form = null; this._renderEditor(); break;
       case "form-save": this._saveForm(); break;
@@ -1234,6 +1289,12 @@ const CSS_V2 = `
 .cmask{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.6);border:3px solid #fff;pointer-events:none}
 .czoom{display:flex;align-items:center;gap:10px;width:280px;max-width:100%;font-size:20px}
 .czoom input{flex:1;height:32px}
+.freeov{z-index:1001}
+.pad.free{border-color:#7c5cff;display:grid;gap:12px}
+.fsign,.fnum{justify-content:center}
+.seg.give.on{background:#43a047}.seg.take.on{background:#e53935}
+.fbig{text-align:center;font-size:40px;font-weight:900}.fbig.plus{color:#69f0ae}.fbig.minus{color:#ff8a80}
+.free .ef input{width:100%}
 @keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(8deg)}}
 `;
 
