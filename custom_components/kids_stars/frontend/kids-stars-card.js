@@ -3,7 +3,7 @@
  * through the `kids_stars/subscribe` websocket command; parent edits go
  * through `kids_stars/edit` (parent account or parent PIN required).
  */
-const KS_VERSION = "1.2";
+const KS_VERSION = "1.3";
 
 const I18N = {
   en: {
@@ -98,7 +98,7 @@ const I18N_V2 = {
     voice_earn: "Well done {name}! Plus {n} stars", voice_lose: "Oh no {name}, minus {n}", voice_spend: "Enjoy {name}!",
     saved: "✅ Saved", error: "⚠️ Error: {e}", pin_parent: "Parent mode",
     cat_earn: "Earn", cat_lose: "Lose", cat_spend: "Reward",
-    ed_title: "Title (optional)", ed_theme: "Theme", ed_mode: "Display", ed_sounds: "Sounds", ed_voice: "Voice congratulations", ed_reduce_motion: "Follow the device \"reduce motion\" setting",
+    ed_title: "Title (optional)", ed_theme: "Theme", ed_mode: "Display", ed_sounds: "Sounds", ed_voice: "Voice congratulations", ed_demo: "Demo mode (fictional kids, nothing saved)", ed_reduce_motion: "Follow the device \"reduce motion\" setting",
     th_default: "Default", th_space: "Space", th_dino: "Dinosaurs", th_princess: "Princess", th_football: "Football", th_ocean: "Ocean",
     mode_full: "Star chart", mode_recap: "Weekly recap only", empty_list: "Nothing here yet.",
   },
@@ -115,7 +115,7 @@ const I18N_V2 = {
     voice_earn: "Bravo {name} ! Plus {n} étoiles", voice_lose: "Oh non {name}, moins {n}", voice_spend: "Profite bien {name} !",
     saved: "✅ Enregistré", error: "⚠️ Erreur : {e}", pin_parent: "Mode parent",
     cat_earn: "Gagner", cat_lose: "Perdre", cat_spend: "Récompense",
-    ed_title: "Titre (facultatif)", ed_theme: "Thème", ed_mode: "Affichage", ed_sounds: "Sons", ed_voice: "Félicitations vocales", ed_reduce_motion: "Respecter le réglage « réduire les animations » de l'appareil",
+    ed_title: "Titre (facultatif)", ed_theme: "Thème", ed_mode: "Affichage", ed_sounds: "Sons", ed_voice: "Félicitations vocales", ed_demo: "Mode démo (enfants fictifs, rien n'est enregistré)", ed_reduce_motion: "Respecter le réglage « réduire les animations » de l'appareil",
     th_default: "Par défaut", th_space: "Espace", th_dino: "Dinosaures", th_princess: "Princesse", th_football: "Foot", th_ocean: "Océan",
     mode_full: "Tableau d'étoiles", mode_recap: "Récap de la semaine seul", empty_list: "Rien pour l'instant.",
   },
@@ -132,7 +132,7 @@ const I18N_V2 = {
     voice_earn: "Super {name}! Plus {n} Sterne", voice_lose: "Oh nein {name}, minus {n}", voice_spend: "Viel Spaß {name}!",
     saved: "✅ Gespeichert", error: "⚠️ Fehler: {e}", pin_parent: "Elternmodus",
     cat_earn: "Verdienen", cat_lose: "Verlieren", cat_spend: "Belohnung",
-    ed_title: "Titel (optional)", ed_theme: "Thema", ed_mode: "Anzeige", ed_sounds: "Töne", ed_voice: "Gesprochenes Lob", ed_reduce_motion: "Geräteeinstellung „Bewegung reduzieren“ beachten",
+    ed_title: "Titel (optional)", ed_theme: "Thema", ed_mode: "Anzeige", ed_sounds: "Töne", ed_voice: "Gesprochenes Lob", ed_demo: "Demomodus (erfundene Kinder, nichts wird gespeichert)", ed_reduce_motion: "Geräteeinstellung „Bewegung reduzieren“ beachten",
     th_default: "Standard", th_space: "Weltraum", th_dino: "Dinosaurier", th_princess: "Prinzessin", th_football: "Fußball", th_ocean: "Ozean",
     mode_full: "Sternentafel", mode_recap: "Nur Wochenrückblick", empty_list: "Noch nichts da.",
   },
@@ -149,7 +149,7 @@ const I18N_V2 = {
     voice_earn: "¡Bravo {name}! Más {n} estrellas", voice_lose: "Oh no {name}, menos {n}", voice_spend: "¡Disfruta {name}!",
     saved: "✅ Guardado", error: "⚠️ Error: {e}", pin_parent: "Modo padres",
     cat_earn: "Ganar", cat_lose: "Perder", cat_spend: "Premio",
-    ed_title: "Título (opcional)", ed_theme: "Tema", ed_mode: "Vista", ed_sounds: "Sonidos", ed_voice: "Felicitaciones por voz", ed_reduce_motion: "Respetar el ajuste «reducir movimiento» del dispositivo",
+    ed_title: "Título (opcional)", ed_theme: "Tema", ed_mode: "Vista", ed_sounds: "Sonidos", ed_voice: "Felicitaciones por voz", ed_demo: "Modo demo (niños ficticios, no se guarda nada)", ed_reduce_motion: "Respetar el ajuste «reducir movimiento» del dispositivo",
     th_default: "Por defecto", th_space: "Espacio", th_dino: "Dinosaurios", th_princess: "Princesa", th_football: "Fútbol", th_ocean: "Océano",
     mode_full: "Tabla de estrellas", mode_recap: "Solo resumen semanal", empty_list: "Aún no hay nada.",
   },
@@ -173,6 +173,54 @@ const EMOJI_PICK = [
 ];
 
 const BADGE_EMOJI = { bronze: "🥉", silver: "🥈", gold: "🥇", diamond: "💎", rocket: "🚀", crown: "👑" };
+
+
+// ------------------------------------------------------------ demo mode
+function ksDemoData(lang) {
+  const fr = lang === "fr";
+  const T = (en, f) => (fr ? f : en);
+  const tasks = [
+    ["t1", T("Set the table", "Mettre la table"), 1, "earn", "mdi:silverware-fork-knife", "#ff9800"],
+    ["t2", T("Tidy your room", "Ranger sa chambre"), 2, "earn", "mdi:bed-king", "#42a5f5"],
+    ["t3", T("Do your homework", "Faire ses devoirs"), 1, "earn", "mdi:book-open-page-variant", "#26a69a"],
+    ["t4", T("Brush your teeth", "Se brosser les dents"), 1, "earn", "mdi:tooth", "#29b6f6"],
+    ["t5", T("Be kind", "Être gentil"), 1, "earn", "mdi:heart", "#ec407a"],
+    ["t6", T("Help cook", "Aider à cuisiner"), 2, "earn", "mdi:chef-hat", "#ef5350"],
+    ["t7", T("Super helper", "Super coup de main"), 3, "earn", "mdi:star-shooting", "#ffd600"],
+    ["t8", T("Disobey", "Désobéir"), 2, "lose", "mdi:ear-hearing-off", "#ef5350"],
+    ["t9", T("Fight", "Se disputer"), 3, "lose", "mdi:hand-back-left-off", "#e53935"],
+    ["t10", T("Shout", "Crier"), 1, "lose", "mdi:bullhorn", "#e57373"],
+    ["t11", T("Video games 30 min", "Console 30 min"), 5, "spend", "mdi:controller", "#7c4dff"],
+    ["t12", T("Pick the movie", "Choisir le film"), 4, "spend", "mdi:movie-open-star", "#e040fb"],
+    ["t13", T("Pick dinner", "Choisir le repas"), 6, "spend", "mdi:pizza", "#ff6e40"],
+  ].map(([id, name, points, category, icon, color]) => ({ id, name, points, category, icon, color, kids: [] }));
+  const kids = [
+    { id: "k1", name: "Emma", avatar: "🦄", color: "#e040fb" },
+    { id: "k2", name: "Leo", avatar: "🦖", color: "#00c2a8" },
+    { id: "k3", name: "Mia", avatar: "🚀", color: "#2f8cff" },
+  ];
+  const now = new Date();
+  const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7)); monday.setHours(18, 0, 0, 0);
+  const plan = [["k1", "t1", 0], ["k2", "t2", 0], ["k3", "t4", 0], ["k1", "t3", 1], ["k2", "t9", 1], ["k3", "t6", 1],
+    ["k1", "t7", 2], ["k2", "t5", 2], ["k1", "t11", 3], ["k3", "t2", 3], ["k2", "t3", 4], ["k3", "t10", 4],
+    ["k1", "t2", 5], ["k2", "t12", 5], ["k3", "t7", 6], ["k1", "t5", 6]];
+  const points = { k1: 20, k2: 20, k3: 20 };
+  const history = [];
+  for (const [kid, tid, day] of plan) {
+    const t = tasks.find((x) => x.id === tid);
+    const d = new Date(monday); d.setDate(monday.getDate() + day);
+    if (d > now) continue;
+    const delta = t.category === "earn" ? t.points : -t.points;
+    points[kid] = Math.max(0, points[kid] + delta);
+    history.push({ id: `h${history.length}`, kid, task: tid, name: t.name, icon: t.icon, cat: t.category, points: delta, balance: points[kid], ts: d.toISOString() });
+  }
+  return {
+    kids, tasks, points, history, last_week: null, week_start: monday.toISOString().slice(0, 10),
+    lifetime: { k1: 64, k2: 27, k3: 112 },
+    badges: [{ stars: 10, id: "bronze" }, { stars: 50, id: "silver" }, { stars: 100, id: "gold" }, { stars: 250, id: "diamond" }, { stars: 500, id: "rocket" }, { stars: 1000, id: "crown" }],
+    settings: { weekly_points: 20, reward_goal: 15, reset_weekday: 0, has_pin: false, parent_users: [], unlocked_seconds: 0 },
+  };
+}
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const safeColor = (c) => (/^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "#2f8cff");
@@ -200,6 +248,7 @@ class KidsStarsCard extends HTMLElement {
   setConfig(config) {
     this._config = { mode: "full", theme: "default", sounds: true, voice: false, ...config };
     this._skeleton();
+    if (this._config.demo) this._subscribe();
     this._renderAll();
   }
 
@@ -222,6 +271,10 @@ class KidsStarsCard extends HTMLElement {
   }
 
   _subscribe() {
+    if (this._config?.demo) {
+      if (!this._data) { this._data = ksDemoData(this._lang); this._sel = "k1"; this._lastHistLen = this._data.history.length; this._renderAll(); }
+      return;
+    }
     if (!this._hass || this._unsub) return;
     this._unsub = this._hass.connection
       .subscribeMessage((data) => this._onData(data), { type: "kids_stars/subscribe" })
@@ -271,14 +324,42 @@ class KidsStarsCard extends HTMLElement {
     return { total, cur, next };
   }
 
+  _demoService(service, data) {
+    const d = this._data;
+    if (service === "apply_task") {
+      const t = d.tasks.find((x) => x.id === data.task_id);
+      const before = d.points[data.kid] || 0;
+      if (t.category === "spend" && before < t.points) return { success: false, error: "not_enough", balance: before };
+      const after = Math.max(0, before + (t.category === "earn" ? t.points : -t.points));
+      const applied = after - before;
+      d.points[data.kid] = after;
+      if (applied > 0) d.lifetime[data.kid] = (d.lifetime[data.kid] || 0) + applied;
+      d.history.push({ id: `h${Date.now()}`, kid: data.kid, task: t.id, name: t.name, icon: t.icon, cat: t.category, points: applied, balance: after, ts: new Date().toISOString() });
+      setTimeout(() => this._onData({ ...d }), 0);
+      return { success: true, points: applied, balance: after };
+    }
+    if (service === "undo") {
+      const e = d.history.pop();
+      if (e) d.points[e.kid] = Math.max(0, d.points[e.kid] - e.points);
+      this._lastHistLen = d.history.length;
+      setTimeout(() => this._onData({ ...d }), 0);
+      return { success: !!e };
+    }
+    return { success: true };
+  }
+
   async _service(service, data) {
+    if (this._config?.demo) return this._demoService(service, data);
     const res = await this._hass.connection.sendMessagePromise({
       type: "call_service", domain: "kids_stars", service, service_data: data, return_response: true,
     });
     return res?.response || { success: false, error: "no_response" };
   }
 
-  _edit(msg) { return this._hass.connection.sendMessagePromise({ type: "kids_stars/edit", ...msg }); }
+  _edit(msg) {
+    if (this._config?.demo) return Promise.resolve(msg.action === "unlock" ? { success: true } : { success: false, error: "demo" });
+    return this._hass.connection.sendMessagePromise({ type: "kids_stars/edit", ...msg });
+  }
 
   /** Run an action; if the server says "locked", show the PIN pad and retry with the PIN. */
   async _guarded(label, run, onSuccess) {
@@ -982,6 +1063,7 @@ class KidsStarsCardEditor extends HTMLElement {
       { name: "sounds", selector: { boolean: {} } },
       { name: "voice", selector: { boolean: {} } },
       { name: "reduce_motion", selector: { boolean: {} } },
+      { name: "demo", selector: { boolean: {} } },
     ];
     this._form.computeLabel = (s) => this._t(`ed_${s.name}`);
   }

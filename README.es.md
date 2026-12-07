@@ -56,6 +56,7 @@ voice: false
 | `mode` | `full` (tabla) o `recap` (solo resumen) |
 | `sounds` | Efectos de sonido (`true`/`false`) |
 | `voice` | Felicitaciones por voz (`true`/`false`) |
+| `demo` | Modo demo: niños ficticios y semana de ejemplo, no se guarda nada |
 
 **Abrir el resumen automáticamente:** añade `#kids-stars-recap` a la URL del panel.
 

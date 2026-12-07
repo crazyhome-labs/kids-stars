@@ -56,6 +56,7 @@ voice: false
 | `mode` | `full` (Tafel) oder `recap` (nur Rückblick) |
 | `sounds` | Soundeffekte (`true`/`false`) |
 | `voice` | Gesprochenes Lob (`true`/`false`) |
+| `demo` | Demomodus: erfundene Kinder und Beispielwoche, nichts wird gespeichert |
 
 **Rückblick automatisch öffnen:** `#kids-stars-recap` an die Dashboard-URL anhängen.
 

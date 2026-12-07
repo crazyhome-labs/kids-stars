@@ -56,6 +56,7 @@ voice: false
 | `mode` | `full` (tableau) ou `recap` (récap seul) |
 | `sounds` | Effets sonores (`true`/`false`) |
 | `voice` | Félicitations vocales (`true`/`false`) |
+| `demo` | Mode démo : enfants fictifs et semaine d'exemple, rien n'est enregistré (pour essayer ou faire des captures) |
 
 **Ouvrir le récap automatiquement :** ajoutez `#kids-stars-recap` à l'adresse du tableau de bord (par ex. avec *Load URL* de Fully Kiosk).
 

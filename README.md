@@ -56,6 +56,7 @@ voice: false
 | `mode` | `full` (chart) or `recap` (recap only) |
 | `sounds` | Sound effects (`true`/`false`) |
 | `voice` | Spoken congratulations (`true`/`false`) |
+| `demo` | Demo mode: fictional kids and a sample week, nothing saved (great to try or for screenshots) |
 
 **Open the recap automatically:** add `#kids-stars-recap` to the dashboard URL (e.g. with Fully Kiosk *Load URL*).
 
