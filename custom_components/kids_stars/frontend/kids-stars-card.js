@@ -3,7 +3,7 @@
  * through the `kids_stars/subscribe` websocket command; parent edits go
  * through `kids_stars/edit` (parent account or parent PIN required).
  */
-const KS_VERSION = "1.3";
+const KS_VERSION = "1.4";
 
 const I18N = {
   en: {
@@ -199,21 +199,21 @@ function ksDemoData(lang) {
     { id: "k2", name: "Leo", avatar: "🦖", color: "#00c2a8" },
     { id: "k3", name: "Mia", avatar: "🚀", color: "#2f8cff" },
   ];
+  // Sample week spread over the last 7 days, so the demo always looks lived-in.
   const now = new Date();
-  const monday = new Date(now); monday.setDate(now.getDate() - ((now.getDay() + 6) % 7)); monday.setHours(18, 0, 0, 0);
-  const plan = [["k1", "t1", 0], ["k2", "t2", 0], ["k3", "t4", 0], ["k1", "t3", 1], ["k2", "t9", 1], ["k3", "t6", 1],
-    ["k1", "t7", 2], ["k2", "t5", 2], ["k1", "t11", 3], ["k3", "t2", 3], ["k2", "t3", 4], ["k3", "t10", 4],
-    ["k1", "t2", 5], ["k2", "t12", 5], ["k3", "t7", 6], ["k1", "t5", 6]];
-  const points = { k1: 20, k2: 20, k3: 20 };
+  const plan = [["k1", "t1", 6], ["k2", "t2", 6], ["k3", "t4", 6], ["k1", "t3", 5], ["k2", "t9", 5], ["k3", "t6", 5],
+    ["k1", "t7", 4], ["k2", "t5", 4], ["k1", "t11", 3], ["k3", "t2", 3], ["k2", "t3", 2], ["k3", "t10", 2],
+    ["k3", "t9", 2], ["k1", "t2", 1], ["k2", "t12", 1], ["k2", "t8", 1], ["k3", "t7", 0], ["k1", "t5", 0], ["k1", "t6", 0]];
+  const points = { k1: 14, k2: 16, k3: 12 };
   const history = [];
-  for (const [kid, tid, day] of plan) {
+  for (const [kid, tid, ago] of plan) {
     const t = tasks.find((x) => x.id === tid);
-    const d = new Date(monday); d.setDate(monday.getDate() + day);
-    if (d > now) continue;
+    const d = new Date(now); d.setDate(now.getDate() - ago); d.setHours(Math.min(now.getHours(), 18) - (history.length % 3), 0, 0, 0);
     const delta = t.category === "earn" ? t.points : -t.points;
     points[kid] = Math.max(0, points[kid] + delta);
     history.push({ id: `h${history.length}`, kid, task: tid, name: t.name, icon: t.icon, cat: t.category, points: delta, balance: points[kid], ts: d.toISOString() });
   }
+  const monday = new Date(now); monday.setDate(now.getDate() - 6);
   return {
     kids, tasks, points, history, last_week: null, week_start: monday.toISOString().slice(0, 10),
     lifetime: { k1: 64, k2: 27, k3: 112 },
