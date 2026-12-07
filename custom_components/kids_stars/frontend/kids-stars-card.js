@@ -3,7 +3,7 @@
  * through the `kids_stars/subscribe` websocket command; parent edits go
  * through `kids_stars/edit` (parent account or parent PIN required).
  */
-const KS_VERSION = "0.2.1";
+const KS_VERSION = "0.2.2";
 
 const I18N = {
   en: {
@@ -152,6 +152,13 @@ const THEMES = {
   football: { deco: "⚽ 🏆 🥅 🎽 📣", bg: "repeating-linear-gradient(90deg,#1e6b2f 0 60px,#237a36 60px 120px)", head: "rgba(0,0,0,.28)" },
   ocean: { deco: "🐠 🐳 🌊 🐙 🐚", bg: "linear-gradient(180deg,#00334d 0%,#006080 50%,#0a8fa3 100%)", head: "rgba(255,255,255,.08)" },
 };
+
+const EMOJI_PICK = [
+  "🦁","🐯","🐻","🐼","🐨","🐵","🦊","🐶","🐱","🐰","🐸","🐷","🐮","🐔","🐧","🦄",
+  "🐲","🦖","🦕","🐙","🦈","🐬","🐳","🐢","🦋","🐝","🐞","🦉","🦅","🐺","🦒","🐘",
+  "🚀","🛸","🚗","🏎️","🚒","🚂","✈️","🚁","⚽","🏀","🏓","🎾","🏈","🛹","🎮","🎸",
+  "👑","🦸","🧙","🧚","🤖","👽","🥷","🧜","🌟","🌈","🔥","💎","🍕","🍦","🍩","🎂",
+];
 
 const BADGE_EMOJI = { bronze: "🥉", silver: "🥈", gold: "🥇", diamond: "💎", rocket: "🚀", crown: "👑" };
 
@@ -646,7 +653,9 @@ class KidsStarsCard extends HTMLElement {
     const persons = Object.keys(this._hass?.states || {}).filter((id) => id.startsWith("person."));
     const modes = ["emoji", "photo", "person"].map((m) => `<button class="seg ${f.mode === m ? "on" : ""}" data-kmode="${m}">${this._t(m)}</button>`).join("");
     let av = "";
-    if (f.mode === "emoji") av = `<input data-f="avatar" value="${esc(f.avatar)}" maxlength="8" class="emo">`;
+    if (f.mode === "emoji") av = `<div class="emosel"><span class="emocur">${esc(f.avatar)}</span>
+      <input data-f="avatar" value="${esc(f.avatar)}" maxlength="8" class="emo" aria-label="emoji"></div>
+      <div class="emogrid">${EMOJI_PICK.map((e) => `<button class="emob ${f.avatar === e ? "on" : ""}" data-emoji="${e}">${e}</button>`).join("")}</div>`;
     if (f.mode === "photo") av = `${safeUrl(f.photo) ? `<img class="prev" src="${esc(f.photo)}" alt="">` : ""}
       <label class="upl">${f.uploading ? this._t("uploading") : this._t("upload")}<input type="file" accept="image/*" data-upload="photo" hidden></label>`;
     if (f.mode === "person") av = `<select data-f="person"><option value="">—</option>${persons.map((p) =>
@@ -785,6 +794,7 @@ class KidsStarsCard extends HTMLElement {
     if (d.editit) { const [k, id] = d.editit.split(":"); this._startForm(k, id, this._editor.tab); return; }
     if (d.delit) { const [k, id] = d.delit.split(":"); this._delete(k, id); return; }
     if (d.move) { const [k, id, dir] = d.move.split(":"); this._move(k, id, parseInt(dir, 10)); return; }
+    if (d.emoji) { this._editor.form.avatar = d.emoji; this._renderEditor(); return; }
     if (d.kmode) { this._editor.form.mode = d.kmode; this._renderEditor(); return; }
     if (d.cat) { this._editor.form.category = d.cat; this._renderEditor(); return; }
     switch (d.act) {
@@ -1003,6 +1013,11 @@ const CSS_V2 = `
 .primary,.ghost{min-height:46px;padding:0 20px;border-radius:14px;font-weight:900}
 .primary{background:var(--primary-color,#03a9f4);color:#fff}
 .ghost{background:rgba(127,127,127,.18)}.ghost.sm{min-height:36px;font-size:13px}
+.emosel{display:flex;align-items:center;gap:10px}
+.emocur{font-size:44px}
+.emogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;max-height:220px;overflow:auto;padding:4px;border-radius:12px;background:rgba(127,127,127,.08)}
+.emob{font-size:26px;min-height:44px;border-radius:10px}
+.emob.on{background:var(--primary-color,#03a9f4)}
 @keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(8deg)}}
 `;
 
