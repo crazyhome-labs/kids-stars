@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "kids_stars"
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 
 STORAGE_VERSION = 1
 STORAGE_KEY = "kids_stars.data"

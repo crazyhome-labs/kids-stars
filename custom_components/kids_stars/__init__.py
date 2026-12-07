@@ -292,7 +292,7 @@ def _write_file(path: Path, data: bytes) -> None:
         ),
         vol.Optional("pin"): str,
         vol.Optional("item"): dict,
-        vol.Optional("id"): str,
+        vol.Optional("item_id"): str,
         vol.Optional("order"): [str],
         vol.Optional("data"): str,
     }
@@ -318,13 +318,13 @@ async def ws_edit(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
             result["id"] = kid_id
             reload = created
         elif action == "delete_kid":
-            await mgr.async_delete("kid", msg["id"])
+            await mgr.async_delete("kid", msg["item_id"])
             reload = True
         elif action == "save_task":
             kid_ids = {k["id"] for k in mgr.data["kids"]}
             result["id"] = await mgr.async_save_task(_clean_task(msg.get("item", {}), kid_ids))
         elif action == "delete_task":
-            await mgr.async_delete("task", msg["id"])
+            await mgr.async_delete("task", msg["item_id"])
         elif action in ("order_kids", "order_tasks"):
             await mgr.async_reorder("kid" if action == "order_kids" else "task", msg.get("order", []))
         elif action == "upload":

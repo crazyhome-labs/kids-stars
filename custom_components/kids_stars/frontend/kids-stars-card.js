@@ -3,7 +3,7 @@
  * through the `kids_stars/subscribe` websocket command; parent edits go
  * through `kids_stars/edit` (parent account or parent PIN required).
  */
-const KS_VERSION = "0.2.0";
+const KS_VERSION = "0.2.1";
 
 const I18N = {
   en: {
@@ -764,7 +764,7 @@ class KidsStarsCard extends HTMLElement {
   _delete(kind, id) {
     if (this._editor.confirm !== id) { this._editor.confirm = id; this._renderEditor(); return; }
     this._editor.confirm = null;
-    this._guarded(this._t("pin_parent"), (pin) => this._edit({ action: kind === "kid" ? "delete_kid" : "delete_task", id, ...(pin ? { pin } : {}) }));
+    this._guarded(this._t("pin_parent"), (pin) => this._edit({ action: kind === "kid" ? "delete_kid" : "delete_task", item_id: id, ...(pin ? { pin } : {}) }));
   }
 
   // ------------------------------------------------------------- events
