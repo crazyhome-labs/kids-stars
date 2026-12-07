@@ -2,5 +2,7 @@
   "name": "Kids Stars",
   "homeassistant": "2025.1.0",
   "render_readme": true,
-  "country": []
+  "country": [],
+  "zip_release": true,
+  "filename": "kids_stars.zip"
 }

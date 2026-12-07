@@ -6,6 +6,7 @@
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 [![Validate](https://github.com/crazyhome-labs/kids-stars/actions/workflows/validate.yml/badge.svg)](https://github.com/crazyhome-labs/kids-stars/actions/workflows/validate.yml)
+[![Downloads](https://img.shields.io/github/downloads/crazyhome-labs/kids-stars/total?label=downloads&color=7c5cff)](https://github.com/crazyhome-labs/kids-stars/releases)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-☕-FFDD00)](https://www.buymeacoffee.com/crazyhomelabs)
 
 Da estrellas por las tareas, quita algunas por portarse mal, deja que las gasten en una tienda de premios — y cada semana, un resumen al estilo *Spotify Wrapped*.

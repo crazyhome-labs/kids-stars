@@ -3,7 +3,7 @@
  * through the `kids_stars/subscribe` websocket command; parent edits go
  * through `kids_stars/edit` (parent account or parent PIN required).
  */
-const KS_VERSION = "1.5";
+const KS_VERSION = "1.6";
 
 const I18N = {
   en: {
