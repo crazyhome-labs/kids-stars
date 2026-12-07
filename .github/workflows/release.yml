@@ -1,0 +1,39 @@
+name: Release
+
+# Creates the GitHub release automatically when the version in manifest.json changes.
+on:
+  push:
+    branches: [main]
+    paths: ["custom_components/kids_stars/manifest.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read version
+        id: v
+        run: echo "version=$(jq -r .version custom_components/kids_stars/manifest.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Create release if missing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          TAG="v${VERSION}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists, nothing to do."
+            exit 0
+          fi
+          NOTES_FILE="release-notes/${VERSION}.md"
+          if [ -f "$NOTES_FILE" ]; then
+            cp "$NOTES_FILE" notes.md
+          else
+            git log -1 --format=%B > notes.md
+          fi
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "Kids Stars ${VERSION}" --notes-file notes.md --latest
