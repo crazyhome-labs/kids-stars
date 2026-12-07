@@ -1,8 +1,9 @@
 /* Kids Stars card – https://github.com/crazyhome-labs/kids-stars
  * A playful star chart for kids. Data comes from the kids_stars integration
- * through the `kids_stars/subscribe` websocket command.
+ * through the `kids_stars/subscribe` websocket command; parent edits go
+ * through `kids_stars/edit` (parent account or parent PIN required).
  */
-const KS_VERSION = "0.1.0";
+const KS_VERSION = "0.2.0";
 
 const I18N = {
   en: {
@@ -83,8 +84,80 @@ const I18N = {
   },
 };
 
+const I18N_V2 = {
+  en: {
+    parent: "⚙️ Parents", kids_tab: "👧 Kids", tasks_tab: "🟢🔴 Tasks", shop_tab: "🎁 Shop",
+    add: "＋ Add", save: "Save", cancel: "Cancel", del: "Delete", confirm_del: "Sure?",
+    name: "Name", avatar: "Avatar", emoji: "Emoji", photo: "Photo", person: "HA person", color: "Colour",
+    type: "Type", stars: "Stars", icon: "Icon", for_kids: "For", all_kids: "Everyone", image: "Picture",
+    upload: "📷 Choose a picture", uploading: "Uploading…", remove_img: "Remove picture",
+    shop: "Rewards shop", need_more: "🔒 {n} more", badge_next: "Next {b} in {n} ⭐", badge_max: "Top badge reached!",
+    voice_earn: "Well done {name}! Plus {n} stars", voice_lose: "Oh no {name}, minus {n}", voice_spend: "Enjoy {name}!",
+    saved: "✅ Saved", error: "⚠️ Error: {e}", pin_parent: "Parent mode",
+    cat_earn: "Earn", cat_lose: "Lose", cat_spend: "Reward",
+    ed_title: "Title (optional)", ed_theme: "Theme", ed_mode: "Display", ed_sounds: "Sounds", ed_voice: "Voice congratulations",
+    th_default: "Default", th_space: "Space", th_dino: "Dinosaurs", th_princess: "Princess", th_football: "Football", th_ocean: "Ocean",
+    mode_full: "Star chart", mode_recap: "Weekly recap only", empty_list: "Nothing here yet.",
+  },
+  fr: {
+    parent: "⚙️ Parents", kids_tab: "👧 Enfants", tasks_tab: "🟢🔴 Cases", shop_tab: "🎁 Boutique",
+    add: "＋ Ajouter", save: "Enregistrer", cancel: "Annuler", del: "Supprimer", confirm_del: "Sûr ?",
+    name: "Nom", avatar: "Avatar", emoji: "Emoji", photo: "Photo", person: "Personne HA", color: "Couleur",
+    type: "Type", stars: "Étoiles", icon: "Icône", for_kids: "Pour", all_kids: "Tout le monde", image: "Image",
+    upload: "📷 Choisir une image", uploading: "Envoi…", remove_img: "Retirer l'image",
+    shop: "Boutique de récompenses", need_more: "🔒 encore {n}", badge_next: "Prochain {b} dans {n} ⭐", badge_max: "Badge maximum atteint !",
+    voice_earn: "Bravo {name} ! Plus {n} étoiles", voice_lose: "Oh non {name}, moins {n}", voice_spend: "Profite bien {name} !",
+    saved: "✅ Enregistré", error: "⚠️ Erreur : {e}", pin_parent: "Mode parent",
+    cat_earn: "Gagner", cat_lose: "Perdre", cat_spend: "Récompense",
+    ed_title: "Titre (facultatif)", ed_theme: "Thème", ed_mode: "Affichage", ed_sounds: "Sons", ed_voice: "Félicitations vocales",
+    th_default: "Par défaut", th_space: "Espace", th_dino: "Dinosaures", th_princess: "Princesse", th_football: "Foot", th_ocean: "Océan",
+    mode_full: "Tableau d'étoiles", mode_recap: "Récap de la semaine seul", empty_list: "Rien pour l'instant.",
+  },
+  de: {
+    parent: "⚙️ Eltern", kids_tab: "👧 Kinder", tasks_tab: "🟢🔴 Aufgaben", shop_tab: "🎁 Shop",
+    add: "＋ Hinzufügen", save: "Speichern", cancel: "Abbrechen", del: "Löschen", confirm_del: "Sicher?",
+    name: "Name", avatar: "Avatar", emoji: "Emoji", photo: "Foto", person: "HA-Person", color: "Farbe",
+    type: "Art", stars: "Sterne", icon: "Symbol", for_kids: "Für", all_kids: "Alle", image: "Bild",
+    upload: "📷 Bild wählen", uploading: "Wird hochgeladen…", remove_img: "Bild entfernen",
+    shop: "Belohnungsshop", need_more: "🔒 noch {n}", badge_next: "Nächstes {b} in {n} ⭐", badge_max: "Höchstes Abzeichen erreicht!",
+    voice_earn: "Super {name}! Plus {n} Sterne", voice_lose: "Oh nein {name}, minus {n}", voice_spend: "Viel Spaß {name}!",
+    saved: "✅ Gespeichert", error: "⚠️ Fehler: {e}", pin_parent: "Elternmodus",
+    cat_earn: "Verdienen", cat_lose: "Verlieren", cat_spend: "Belohnung",
+    ed_title: "Titel (optional)", ed_theme: "Thema", ed_mode: "Anzeige", ed_sounds: "Töne", ed_voice: "Gesprochenes Lob",
+    th_default: "Standard", th_space: "Weltraum", th_dino: "Dinosaurier", th_princess: "Prinzessin", th_football: "Fußball", th_ocean: "Ozean",
+    mode_full: "Sternentafel", mode_recap: "Nur Wochenrückblick", empty_list: "Noch nichts da.",
+  },
+  es: {
+    parent: "⚙️ Padres", kids_tab: "👧 Niños", tasks_tab: "🟢🔴 Tareas", shop_tab: "🎁 Tienda",
+    add: "＋ Añadir", save: "Guardar", cancel: "Cancelar", del: "Eliminar", confirm_del: "¿Seguro?",
+    name: "Nombre", avatar: "Avatar", emoji: "Emoji", photo: "Foto", person: "Persona HA", color: "Color",
+    type: "Tipo", stars: "Estrellas", icon: "Icono", for_kids: "Para", all_kids: "Todos", image: "Imagen",
+    upload: "📷 Elegir una imagen", uploading: "Subiendo…", remove_img: "Quitar imagen",
+    shop: "Tienda de premios", need_more: "🔒 faltan {n}", badge_next: "Siguiente {b} en {n} ⭐", badge_max: "¡Insignia máxima conseguida!",
+    voice_earn: "¡Bravo {name}! Más {n} estrellas", voice_lose: "Oh no {name}, menos {n}", voice_spend: "¡Disfruta {name}!",
+    saved: "✅ Guardado", error: "⚠️ Error: {e}", pin_parent: "Modo padres",
+    cat_earn: "Ganar", cat_lose: "Perder", cat_spend: "Premio",
+    ed_title: "Título (opcional)", ed_theme: "Tema", ed_mode: "Vista", ed_sounds: "Sonidos", ed_voice: "Felicitaciones por voz",
+    th_default: "Por defecto", th_space: "Espacio", th_dino: "Dinosaurios", th_princess: "Princesa", th_football: "Fútbol", th_ocean: "Océano",
+    mode_full: "Tabla de estrellas", mode_recap: "Solo resumen semanal", empty_list: "Aún no hay nada.",
+  },
+};
+for (const l of Object.keys(I18N_V2)) Object.assign(I18N[l], I18N_V2[l]);
+
+const THEMES = {
+  default: { deco: "", bg: "none", head: "var(--ha-card-background,var(--card-background-color))" },
+  space: { deco: "🚀 🪐 ⭐ 🌙 ☄️", bg: "radial-gradient(circle at 20% 10%,#2a1b5c 0%,#0b0b26 60%,#05050f 100%)", head: "rgba(255,255,255,.07)" },
+  dino: { deco: "🦖 🌋 🌿 🦕 🥚", bg: "linear-gradient(160deg,#1b3a1a 0%,#2e5a1f 45%,#5b3a1a 100%)", head: "rgba(0,0,0,.25)" },
+  princess: { deco: "👑 🦄 🌸 ✨ 🏰", bg: "linear-gradient(160deg,#5a1e5c 0%,#a33a8f 50%,#f48fb1 100%)", head: "rgba(255,255,255,.12)" },
+  football: { deco: "⚽ 🏆 🥅 🎽 📣", bg: "repeating-linear-gradient(90deg,#1e6b2f 0 60px,#237a36 60px 120px)", head: "rgba(0,0,0,.28)" },
+  ocean: { deco: "🐠 🐳 🌊 🐙 🐚", bg: "linear-gradient(180deg,#00334d 0%,#006080 50%,#0a8fa3 100%)", head: "rgba(255,255,255,.08)" },
+};
+
+const BADGE_EMOJI = { bronze: "🥉", silver: "🥈", gold: "🥇", diamond: "💎", rocket: "🚀", crown: "👑" };
+
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const safeColor = (c) => (/^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "#2f8cff");
+const safeUrl = (u) => (/^\/kids_stars_media\/[0-9a-f]{32}\.(jpg|png|webp)$/.test(u || "") || /^\/api\/image\/serve\//.test(u || "") || /^https:\/\//.test(u || "") ? u : "");
 
 class KidsStarsCard extends HTMLElement {
   constructor() {
@@ -92,21 +165,23 @@ class KidsStarsCard extends HTMLElement {
     this.attachShadow({ mode: "open" });
     this._data = null;
     this._sel = null;
-    this._pad = null; // {pending, pin}
+    this._pad = null;      // { label, run(pin) -> Promise<response>, pin, msg, shake }
     this._recap = false;
     this._toast = null;
+    this._editor = null;   // { tab, form, confirm }
     this._lastHistLen = null;
-    this._popKid = null;
     try { this._sel = localStorage.getItem("kids-stars-sel"); } catch (e) { /* ignore */ }
   }
 
-  static getStubConfig() { return {}; }
+  static getStubConfig() { return { theme: "default", sounds: true }; }
+  static getConfigElement() { return document.createElement("kids-stars-card-editor"); }
   getCardSize() { return 12; }
   getGridOptions() { return { columns: "full", rows: "auto" }; }
 
   setConfig(config) {
-    this._config = { mode: "full", ...config };
-    this._render();
+    this._config = { mode: "full", theme: "default", sounds: true, voice: false, ...config };
+    this._skeleton();
+    this._renderAll();
   }
 
   set hass(hass) {
@@ -117,7 +192,7 @@ class KidsStarsCard extends HTMLElement {
 
   connectedCallback() {
     if (this._hass && !this._unsub) this._subscribe();
-    this._onHash = () => { if (location.hash === "#kids-stars-recap") { this._recap = true; this._render(); } };
+    this._onHash = () => { if (location.hash === "#kids-stars-recap") { this._recap = true; this._renderOverlay(); } };
     window.addEventListener("hashchange", this._onHash);
     this._onHash();
   }
@@ -131,7 +206,7 @@ class KidsStarsCard extends HTMLElement {
     if (!this._hass || this._unsub) return;
     this._unsub = this._hass.connection
       .subscribeMessage((data) => this._onData(data), { type: "kids_stars/subscribe" })
-      .catch((err) => { this._error = err; this._unsub = null; this._render(); });
+      .catch((err) => { this._error = err; this._unsub = null; this._renderMain(); });
   }
 
   _onData(data) {
@@ -144,7 +219,9 @@ class KidsStarsCard extends HTMLElement {
     this._lastHistLen = len;
     this._data = data;
     if (!this._sel || !data.kids.find((k) => k.id === this._sel)) this._sel = data.kids[0]?.id || null;
-    this._render();
+    this._renderMain();
+    if (this._recap) this._renderOverlay();
+    if (this._editor && !this._editor.form) this._renderEditor();
   }
 
   // ------------------------------------------------------------- helpers
@@ -153,73 +230,153 @@ class KidsStarsCard extends HTMLElement {
     return I18N[l] ? l : "en";
   }
   _t(key, vars = {}) {
-    const s = (I18N[this._lang][key] ?? I18N.en[key] ?? key);
+    const s = I18N[this._lang][key] ?? I18N.en[key] ?? key;
     return s.replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ""));
   }
   _kid(id) { return this._data?.kids.find((k) => k.id === id); }
   _pts(id) { return parseInt(this._data?.points[id] ?? 0, 10) || 0; }
+  _theme() { return THEMES[this._config.theme] || THEMES.default; }
 
-  async _call(service, data) {
+  _avatar(k, cls = "") {
+    let src = safeUrl(k.photo);
+    if (!src && k.person) src = safeUrl(this._hass?.states?.[k.person]?.attributes?.entity_picture || "");
+    if (src) return `<img class="avimg ${cls}" src="${esc(src)}" alt="">`;
+    return esc(k.avatar || "⭐");
+  }
+
+  _badge(kidId) {
+    const total = parseInt(this._data?.lifetime?.[kidId] ?? 0, 10) || 0;
+    const list = this._data?.badges || [];
+    let cur = null; let next = null;
+    for (const b of list) { if (total >= b.stars) cur = b; else { next = b; break; } }
+    return { total, cur, next };
+  }
+
+  async _service(service, data) {
     const res = await this._hass.connection.sendMessagePromise({
       type: "call_service", domain: "kids_stars", service, service_data: data, return_response: true,
     });
     return res?.response || { success: false, error: "no_response" };
   }
 
+  _edit(msg) { return this._hass.connection.sendMessagePromise({ type: "kids_stars/edit", ...msg }); }
+
+  /** Run an action; if the server says "locked", show the PIN pad and retry with the PIN. */
+  async _guarded(label, run, onSuccess) {
+    let r;
+    try { r = await run(undefined); } catch (e) { this._showToast(this._t("error", { e: e.message || e.code || e })); return; }
+    if (r.success) { onSuccess && onSuccess(r); return; }
+    if (r.error === "locked") {
+      this._pad = { label, pin: "", msg: "", run: async (pin) => {
+        const rr = await run(pin);
+        if (rr.success) { this._pad = null; this._renderOverlay(); onSuccess && onSuccess(rr); }
+        else if (rr.error === "wrong_pin" || rr.error === "locked_out") { Object.assign(this._pad, { pin: "", msg: this._t(rr.error), shake: true }); this._renderOverlay(); }
+        else { this._pad = null; this._renderOverlay(); this._failure(rr); }
+      } };
+      this._renderOverlay();
+      return;
+    }
+    this._failure(r);
+  }
+
+  _failure(r) {
+    if (r.error === "not_enough") return; // handled by caller toast
+    if (r.error === "locked_out") this._showToast(this._t("locked_out"));
+    else this._showToast(this._t("error", { e: r.error }));
+  }
+
   _showToast(text, undo = false) {
     this._toast = { text, undo };
     clearTimeout(this._toastTimer);
-    this._toastTimer = setTimeout(() => { this._toast = null; this._render(); }, 4500);
-    this._render();
+    this._toastTimer = setTimeout(() => { this._toast = null; this._renderBanner(); }, 4500);
+    this._renderBanner();
+  }
+
+  // --------------------------------------------------------- sound & voice
+  _sound(kind) {
+    if (!this._config.sounds) return;
+    try {
+      this._ac = this._ac || new (window.AudioContext || window.webkitAudioContext)();
+      const ac = this._ac; ac.resume && ac.resume();
+      const seq = { earn: [[523, 0], [659, 0.09], [784, 0.18], [1047, 0.27]], lose: [[330, 0], [247, 0.15]], spend: [[988, 0], [1319, 0.08]] }[kind] || [];
+      const type = kind === "lose" ? "sawtooth" : kind === "spend" ? "square" : "triangle";
+      for (const [f, t] of seq) {
+        const o = ac.createOscillator(); const g = ac.createGain();
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, ac.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(kind === "lose" ? 0.08 : 0.15, ac.currentTime + t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + t + 0.25);
+        o.connect(g).connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + 0.3);
+      }
+    } catch (e) { /* audio not available */ }
+  }
+
+  _say(text) {
+    if (!this._config.voice || !window.speechSynthesis) return;
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = this._hass?.locale?.language || this._lang;
+      u.rate = 1.05; u.pitch = 1.2;
+      window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+    } catch (e) { /* ignore */ }
   }
 
   // ------------------------------------------------------------- actions
-  async _runTask(taskId, pin) {
+  _runTask(taskId) {
     const kid = this._kid(this._sel);
     const task = this._data.tasks.find((t) => t.id === taskId);
-    if (!kid) { this._showToast(this._t("pick_kid")); return; }
-    const r = await this._call("apply_task", { kid: kid.id, task_id: taskId, ...(pin ? { pin } : {}) });
-    this._handleResult(r, { type: "task", taskId, label: `${kid.avatar || ""} ${kid.name} · ${task?.name || ""}` });
-    if (r.success) {
-      const sign = r.points > 0 ? "+" : "";
-      this._showToast(`${r.points > 0 ? "🎉" : task?.category === "spend" ? "🎁" : "😕"} ${kid.name} · ${task?.name} ${sign}${r.points}`, true);
-    } else if (r.error === "not_enough") {
-      this._showToast(this._t("not_enough", { kid: kid.name, n: r.balance }));
-    }
+    if (!kid || !task) { this._showToast(this._t("pick_kid")); return; }
+    this._guarded(
+      `${kid.avatar || ""} ${kid.name} · ${task.name}`,
+      async (pin) => {
+        const r = await this._service("apply_task", { kid: kid.id, task_id: taskId, ...(pin ? { pin } : {}) });
+        if (r.error === "not_enough") this._showToast(this._t("not_enough", { kid: kid.name, n: r.balance }));
+        return r;
+      },
+      (r) => {
+        const kind = task.category === "spend" ? "spend" : r.points > 0 ? "earn" : "lose";
+        this._sound(kind);
+        this._say(this._t(`voice_${kind}`, { name: kid.name, n: Math.abs(r.points) }));
+        const emoji = kind === "earn" ? "🎉" : kind === "spend" ? "🎁" : "😕";
+        this._showToast(`${emoji} ${kid.name} · ${task.name} ${r.points > 0 ? "+" : ""}${r.points}`, true);
+      },
+    );
   }
 
-  async _runUndo(pin) {
-    const r = await this._call("undo", pin ? { pin } : {});
-    this._handleResult(r, { type: "undo", label: this._t("undo") });
-    if (r.success) this._showToast(this._t("undone"));
+  _runUndo() {
+    this._guarded(this._t("undo"), (pin) => this._service("undo", pin ? { pin } : {}), () => this._showToast(this._t("undone")));
   }
 
-  _handleResult(r, pending) {
-    if (r.success) { this._pad = null; return; }
-    if (r.error === "locked") { this._pad = { pending, pin: "", msg: "" }; this._render(); return; }
-    if (r.error === "wrong_pin" || r.error === "locked_out") {
-      this._pad = { pending, pin: "", msg: this._t(r.error), shake: true };
-      this._render();
-      return;
-    }
-    this._pad = null; // any other error (e.g. not enough stars): close the pad
-    this._render();
+  _openEditor() {
+    this._guarded(this._t("pin_parent"), (pin) => this._edit({ action: "unlock", ...(pin ? { pin } : {}) }), () => {
+      this._editor = { tab: "kids", form: null, confirm: null };
+      this._renderEditor();
+    });
   }
 
   _padKey(k) {
     const p = this._pad;
     if (!p) return;
-    if (k === "x") { this._pad = null; this._render(); return; }
-    if (k === "del") { p.pin = p.pin.slice(0, -1); p.shake = false; this._render(); return; }
-    if (k === "ok") {
-      if (p.pin.length < 4) return;
-      const pin = p.pin;
-      if (p.pending.type === "task") this._runTask(p.pending.taskId, pin);
-      else this._runUndo(pin);
-      return;
-    }
-    if (p.pin.length < 8) { p.pin += k; p.msg = ""; p.shake = false; this._render(); }
+    if (k === "x") { this._pad = null; this._renderOverlay(); return; }
+    if (k === "del") { p.pin = p.pin.slice(0, -1); p.shake = false; this._renderOverlay(); return; }
+    if (k === "ok") { if (p.pin.length >= 4) p.run(p.pin); return; }
+    if (p.pin.length < 8) { p.pin += k; p.msg = ""; p.shake = false; this._renderOverlay(); }
   }
+
+  // -------------------------------------------------------------- layout
+  _skeleton() {
+    if (this._built) return;
+    this._built = true;
+    this.shadowRoot.innerHTML = `<style>${CSS}${CSS_V2}</style><ha-card class="bare"><div id="main"></div></ha-card><div id="editor"></div><div id="overlay"></div>`;
+    this._$main = this.shadowRoot.getElementById("main");
+    this._$editor = this.shadowRoot.getElementById("editor");
+    this._$overlay = this.shadowRoot.getElementById("overlay");
+    this.shadowRoot.addEventListener("click", (ev) => this._onClick(ev));
+    this.shadowRoot.addEventListener("input", (ev) => this._onInput(ev));
+    this.shadowRoot.addEventListener("change", (ev) => this._onInput(ev));
+  }
+
+  _renderAll() { this._renderMain(); this._renderOverlay(); this._renderEditor(); }
 
   // -------------------------------------------------------------- render
   _rank(p) {
@@ -247,10 +404,12 @@ class KidsStarsCard extends HTMLElement {
     const p = this._pts(k.id);
     const sel = k.id === this._sel;
     const c = safeColor(k.color);
+    const b = this._badge(k.id);
     const pop = this._popKid === k.id ? "pop" : "";
     return `<button class="kid ${sel ? "sel" : ""} ${pop}" data-kid="${esc(k.id)}" style="--c:${c}">
       <div class="tag">${sel ? this._t("its_you") : this._t("touch_me")}</div>
-      <div class="av">${esc(k.avatar || "⭐")}</div>
+      ${b.cur ? `<div class="bdg" title="${b.total}">${BADGE_EMOJI[b.cur.id] || "🏅"}</div>` : ""}
+      <div class="av">${this._avatar(k)}</div>
       <div class="kn">${esc(k.name)}</div>
       <div class="sc">${p} <small>⭐</small></div>
       <div class="stars">${this._stars(p)}</div>
@@ -270,29 +429,83 @@ class KidsStarsCard extends HTMLElement {
     </button>`;
   }
 
+  _shopItem(t, i) {
+    const c = safeColor(t.color);
+    const p = this._pts(this._sel);
+    const missing = Math.max(0, t.points - p);
+    const img = safeUrl(t.image);
+    return `<button class="shopi ${missing ? "poor" : ""}" data-task="${esc(t.id)}" style="--c:${c};--d:${((i * 0.37) % 4).toFixed(2)}s">
+      <div class="simg">${img ? `<img src="${esc(img)}" alt="">` : `<ha-icon icon="${esc(t.icon || "mdi:gift")}"></ha-icon>`}</div>
+      <div class="sn">${esc(t.name)}</div>
+      <div class="sp">${missing ? this._t("need_more", { n: missing }) : `−${esc(t.points)} ⭐`}</div>
+    </button>`;
+  }
+
   _header() {
     const s = this._data.settings;
     const today = new Date().getDay();
-    const recapDay = s.reset_weekday % 7; // JS weekday of the eve of the reset
-    const n = (recapDay - today + 7) % 7;
+    const n = (s.reset_weekday % 7 - today + 7) % 7;
     const lock = s.has_pin && s.unlocked_seconds > 0 ? `<button class="lockb" data-act="lock">${this._t("unlocked")}</button>` : "";
+    const deco = this._theme().deco;
     return `<div class="head">
+      ${deco ? `<div class="deco">${deco.split(" ").map((d, i) => `<span style="--i:${i}">${d}</span>`).join("")}</div>` : ""}
       <div class="ht">🏆 ${esc(this._config.title || this._t("title"))} 🏆</div>
       <div class="hs">${n === 0 ? this._t("recap_today") : this._t("recap_in", { n })}</div>
-      <div class="hb"><button class="recapb" data-act="recap">${this._t("open_recap")}</button>${lock}</div>
+      <div class="hb"><button class="recapb" data-act="recap">${this._t("open_recap")}</button>
+        <button class="parb" data-act="parent">${this._t("parent")}</button>${lock}</div>
     </div>`;
+  }
+
+  _bannerHtml() {
+    return this._toast
+      ? `<div class="banner pop">${esc(this._toast.text)}${this._toast.undo ? ` <button class="undo" data-act="undo">↩️ ${this._t("undo")}</button>` : ""}</div>`
+      : `<div class="banner">${this._t("hello")}</div>`;
+  }
+
+  _renderBanner() {
+    const el = this.shadowRoot?.getElementById("banner");
+    if (el) el.innerHTML = this._bannerHtml();
+  }
+
+  _renderMain() {
+    if (!this._$main || !this._config) return;
+    if (!this._data) {
+      this._$main.innerHTML = `<div class="empty">${this._error ? esc(this._t("no_setup")) : "⭐…"}</div>`;
+      return;
+    }
+    if (this._config.mode === "recap") { this._$main.innerHTML = this._recapHtml(true); return; }
+    const vis = this._data.tasks.filter((t) => !t.kids?.length || t.kids.includes(this._sel));
+    const earn = vis.filter((t) => t.category === "earn");
+    const lose = vis.filter((t) => t.category === "lose");
+    const spend = vis.filter((t) => t.category === "spend");
+    const th = this._theme();
+    this._$main.innerHTML = `<div class="wrap ${th.bg !== "none" ? "themed" : ""}" style="--ks-bg:${th.bg};--ks-head:${th.head}">
+      <div class="col left"><div class="ch earn">🟢 ${this._t("earn")}</div><div class="grid">${earn.map((t, i) => this._taskBtn(t, i)).join("")}</div></div>
+      <div class="col mid">${this._header()}<div class="kids n${Math.min(this._data.kids.length, 4)}">${this._data.kids.map((k) => this._kidTile(k)).join("")}</div><div id="banner">${this._bannerHtml()}</div></div>
+      <div class="col right"><div class="ch lose">🔴 ${this._t("lose")}</div><div class="grid">${lose.map((t, i) => this._taskBtn(t, i)).join("")}</div>
+        <div class="ch spend">🎁 ${this._t("shop")}</div><div class="shop">${spend.map((t, i) => this._shopItem(t, i)).join("")}</div></div>
+    </div>`;
+    this._popKid = null;
+    this._confettiKid = null;
+  }
+
+  _renderOverlay() {
+    if (!this._$overlay) return;
+    let h = "";
+    if (this._recap && this._data && this._config.mode !== "recap") h += this._recapHtml(false);
+    if (this._pad) h += this._padHtml();
+    this._$overlay.innerHTML = h;
   }
 
   _padHtml() {
     const p = this._pad;
-    if (!p) return "";
     const dots = Array.from({ length: Math.max(4, p.pin.length) }, (_, i) => (i < p.pin.length ? "●" : "○")).join(" ");
     const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "del", "0", "ok"];
     const label = { del: "⌫", ok: "✔" };
-    return `<div class="ov"><div class="pad ${p.shake ? "shake" : ""}">
+    return `<div class="ov padov"><div class="pad ${p.shake ? "shake" : ""}">
       <button class="px" data-key="x">✖</button>
       <div class="pt">🔒 ${this._t("pin_title")}</div>
-      <div class="pl">${esc(p.pending.label)}</div>
+      <div class="pl">${esc(p.label)}</div>
       <div class="dots">${dots}</div>
       <div class="pm">${esc(p.msg || "")}</div>
       <div class="keys">${keys.map((k) => `<button class="key k-${k}" data-key="${k}">${label[k] || k}</button>`).join("")}</div>
@@ -333,7 +546,7 @@ class KidsStarsCard extends HTMLElement {
       const row = (ic, html, d) => `<div class="row" style="animation-delay:${d}s"><span>${ic}</span><span>${html}</span></div>`;
       const c = safeColor(k.color);
       return `<div class="rc kidr" style="--c:${c};animation-delay:${idx * 0.2}s">
-        <div class="rav">${esc(k.avatar || "⭐")}</div><div class="rkn">${esc(k.name)}</div>
+        <div class="rav">${this._avatar(k, "big")}</div><div class="rkn">${esc(k.name)}</div>
         <div class="rsc">${p} ⭐</div>
         <div class="rti">${top ? this._t("title_of", { t: esc(top[0]) }) : this._t("title_none")}</div>
         ${row("🟢", this._t("earned", { n: sum(gain), c: gain.length }), 0.3)}
@@ -341,6 +554,7 @@ class KidsStarsCard extends HTMLElement {
         ${row("📅", best ? this._t("best_day", { d: dayName(+best[0]), n: best[1] }) : "—", 0.9)}
         ${row("🔴", this._t("mischief", { n: bad.length, p: sum(bad) }), 1.2)}
         ${row("🎁", this._t("spent", { n: buy.length, p: sum(buy) }), 1.5)}
+        ${(() => { const bd = this._badge(k.id); return row(bd.cur ? BADGE_EMOJI[bd.cur.id] : "🏅", bd.next ? this._t("badge_next", { b: BADGE_EMOJI[bd.next.id], n: bd.next.stars - bd.total }) : this._t("badge_max"), 1.65); })()}
         <div class="rw ${ok ? "yes" : "no"}">${ok ? this._t("reward_won") : this._t("reward_missed")}</div>
       </div>`;
     };
@@ -378,51 +592,260 @@ class KidsStarsCard extends HTMLElement {
     </div></div>`;
   }
 
-  _render() {
-    if (!this.shadowRoot || !this._config) return;
-    if (!this._data) {
-      this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card><div class="empty">${this._error ? esc(this._t("no_setup")) : "⭐…"}</div></ha-card>`;
-      return;
+
+  // ------------------------------------------------------- parent editor
+  _renderEditor() {
+    if (!this._$editor) return;
+    const e = this._editor;
+    if (!e || !this._data) { this._$editor.innerHTML = ""; return; }
+    const tabs = ["kids", "tasks", "shop"].map((t) =>
+      `<button class="etab ${e.tab === t ? "on" : ""}" data-etab="${t}">${this._t(`${t}_tab`)}</button>`).join("");
+    const body = e.form ? (e.form.kind === "kid" ? this._kidForm(e.form) : this._taskForm(e.form)) : this._list(e.tab);
+    this._$editor.innerHTML = `<div class="ov edov"><div class="ed">
+      <button class="px" data-act="close-editor">✖</button>
+      <div class="edh">${this._t("parent")}</div>
+      <div class="etabs">${tabs}</div>
+      <div class="edb">${body}</div>
+    </div></div>`;
+    // Wire the HA icon picker (a real HA element) when present.
+    const picker = this._$editor.querySelector("ha-icon-picker");
+    if (picker) {
+      picker.hass = this._hass;
+      picker.value = e.form.icon || "mdi:star";
+      picker.addEventListener("value-changed", (ev) => { e.form.icon = ev.detail.value; });
     }
-    if (this._config.mode === "recap") {
-      this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card class="bare">${this._recapHtml(true)}</ha-card>`;
-      this._bind();
-      return;
-    }
-    const tasks = this._data.tasks;
-    const earn = tasks.filter((t) => t.category === "earn");
-    const lose = tasks.filter((t) => t.category === "lose");
-    const spend = tasks.filter((t) => t.category === "spend");
-    const banner = this._toast
-      ? `<div class="banner pop">${esc(this._toast.text)}${this._toast.undo ? ` <button class="undo" data-act="undo">↩️ ${this._t("undo")}</button>` : ""}</div>`
-      : `<div class="banner">${this._t("hello")}</div>`;
-    this.shadowRoot.innerHTML = `<style>${CSS}</style><ha-card class="bare"><div class="wrap">
-      <div class="col left"><div class="ch earn">🟢 ${this._t("earn")}</div><div class="grid">${earn.map((t, i) => this._taskBtn(t, i)).join("")}</div></div>
-      <div class="col mid">${this._header()}<div class="kids n${Math.min(this._data.kids.length, 4)}">${this._data.kids.map((k) => this._kidTile(k)).join("")}</div>${banner}</div>
-      <div class="col right"><div class="ch lose">🔴 ${this._t("lose")}</div><div class="grid">${lose.map((t, i) => this._taskBtn(t, i)).join("")}</div>
-        <div class="ch spend">🎁 ${this._t("spend")}</div><div class="grid">${spend.map((t, i) => this._taskBtn(t, i)).join("")}</div></div>
-    </div>${this._padHtml()}${this._recap ? this._recapHtml() : ""}</ha-card>`;
-    this._popKid = null;
-    this._confettiKid = null;
-    this._bind();
   }
 
-  _bind() {
-    const root = this.shadowRoot;
-    root.querySelectorAll("[data-kid]").forEach((el) => el.addEventListener("click", () => {
-      this._sel = el.dataset.kid;
+  _list(tab) {
+    const d = this._data;
+    const rowBtns = (kind, id) => `<span class="rb">
+      <button data-move="${kind}:${esc(id)}:-1">⬆️</button><button data-move="${kind}:${esc(id)}:1">⬇️</button>
+      <button data-editit="${kind}:${esc(id)}">✏️</button>
+      <button class="${this._editor.confirm === id ? "danger" : ""}" data-delit="${kind}:${esc(id)}">${this._editor.confirm === id ? this._t("confirm_del") : "🗑️"}</button></span>`;
+    let rows = "";
+    if (tab === "kids") {
+      rows = d.kids.map((k) => `<div class="erow" style="--c:${safeColor(k.color)}"><span class="eav">${this._avatar(k)}</span>
+        <span class="en">${esc(k.name)}</span><span class="ep">${this._pts(k.id)} ⭐</span>${rowBtns("kid", k.id)}</div>`).join("");
+    } else {
+      const cats = tab === "shop" ? ["spend"] : ["earn", "lose"];
+      const list = d.tasks.filter((t) => cats.includes(t.category));
+      rows = list.map((t) => {
+        const who = t.kids?.length ? t.kids.map((id) => this._kid(id)?.name).filter(Boolean).join(", ") : this._t("all_kids");
+        const img = safeUrl(t.image);
+        return `<div class="erow" style="--c:${safeColor(t.color)}"><span class="eav">${img ? `<img class="avimg" src="${esc(img)}" alt="">` : `<ha-icon icon="${esc(t.icon || "mdi:star")}"></ha-icon>`}</span>
+          <span class="en">${esc(t.name)}<small>${esc(who)}</small></span>
+          <span class="ep">${t.category === "earn" ? "+" : "−"}${esc(t.points)}</span>${rowBtns("task", t.id)}</div>`;
+      }).join("");
+    }
+    return `${rows || `<div class="eempty">${this._t("empty_list")}</div>`}<button class="eadd" data-add="${tab}">${this._t("add")}</button>`;
+  }
+
+  _field(label, inner) { return `<div class="ef"><span>${label}</span>${inner}</div>`; }
+
+  _kidForm(f) {
+    const persons = Object.keys(this._hass?.states || {}).filter((id) => id.startsWith("person."));
+    const modes = ["emoji", "photo", "person"].map((m) => `<button class="seg ${f.mode === m ? "on" : ""}" data-kmode="${m}">${this._t(m)}</button>`).join("");
+    let av = "";
+    if (f.mode === "emoji") av = `<input data-f="avatar" value="${esc(f.avatar)}" maxlength="8" class="emo">`;
+    if (f.mode === "photo") av = `${safeUrl(f.photo) ? `<img class="prev" src="${esc(f.photo)}" alt="">` : ""}
+      <label class="upl">${f.uploading ? this._t("uploading") : this._t("upload")}<input type="file" accept="image/*" data-upload="photo" hidden></label>`;
+    if (f.mode === "person") av = `<select data-f="person"><option value="">—</option>${persons.map((p) =>
+      `<option value="${esc(p)}" ${f.person === p ? "selected" : ""}>${esc(this._hass.states[p].attributes.friendly_name || p)}</option>`).join("")}</select>`;
+    return `<div class="form">
+      ${this._field(this._t("name"), `<input data-f="name" value="${esc(f.name)}" maxlength="40">`)}
+      ${this._field(this._t("avatar"), `<div class="segs">${modes}</div>${av}`)}
+      ${this._field(this._t("color"), `<input type="color" data-f="color" value="${esc(safeColor(f.color))}">`)}
+      <div class="fbtn"><button class="ghost" data-act="form-cancel">${this._t("cancel")}</button><button class="primary" data-act="form-save">${this._t("save")}</button></div>
+    </div>`;
+  }
+
+  _taskForm(f) {
+    const cats = (f.category === "spend" && this._editor.tab === "shop") ? ["spend"] : ["earn", "lose", "spend"];
+    const seg = cats.map((c) => `<button class="seg ${f.category === c ? "on" : ""}" data-cat="${c}">${this._t(`cat_${c}`)}</button>`).join("");
+    const kids = this._data.kids.map((k) => `<label class="chk"><input type="checkbox" data-kidchk="${esc(k.id)}" ${f.kids.includes(k.id) ? "checked" : ""}> ${esc(k.avatar || "")} ${esc(k.name)}</label>`).join("");
+    const iconField = customElements.get("ha-icon-picker")
+      ? `<ha-icon-picker></ha-icon-picker>`
+      : `<input data-f="icon" value="${esc(f.icon)}" placeholder="mdi:star">`;
+    return `<div class="form">
+      ${this._field(this._t("name"), `<input data-f="name" value="${esc(f.name)}" maxlength="60">`)}
+      ${this._field(this._t("type"), `<div class="segs">${seg}</div>`)}
+      ${this._field(this._t("stars"), `<input type="number" min="1" max="1000" data-f="points" value="${esc(f.points)}" inputmode="numeric">`)}
+      ${this._field(this._t("icon"), iconField)}
+      ${this._field(this._t("color"), `<input type="color" data-f="color" value="${esc(safeColor(f.color))}">`)}
+      ${this._field(`${this._t("for_kids")} <small>(${this._t("all_kids")} = ∅)</small>`, `<div class="chks">${kids}</div>`)}
+      ${this._field(this._t("image"), `${safeUrl(f.image) ? `<img class="prev" src="${esc(f.image)}" alt=""><button class="ghost sm" data-act="rm-img">${this._t("remove_img")}</button>` : ""}
+        <label class="upl">${f.uploading ? this._t("uploading") : this._t("upload")}<input type="file" accept="image/*" data-upload="image" hidden></label>`)}
+      <div class="fbtn"><button class="ghost" data-act="form-cancel">${this._t("cancel")}</button><button class="primary" data-act="form-save">${this._t("save")}</button></div>
+    </div>`;
+  }
+
+  _startForm(kind, id, tab) {
+    if (kind === "kid") {
+      const k = id ? this._kid(id) : { name: "", avatar: "⭐", color: "#2f8cff", photo: "", person: "" };
+      this._editor.form = { kind, id, name: k.name, avatar: k.avatar || "⭐", color: k.color, photo: k.photo || "", person: k.person || "",
+        mode: k.photo ? "photo" : k.person ? "person" : "emoji" };
+    } else {
+      const t = id ? this._data.tasks.find((x) => x.id === id) : { name: "", category: tab === "shop" ? "spend" : "earn", points: tab === "shop" ? 5 : 1, icon: tab === "shop" ? "mdi:gift" : "mdi:star", color: "#ffd600", kids: [], image: "" };
+      this._editor.form = { kind, id, name: t.name, category: t.category, points: t.points, icon: t.icon, color: t.color, kids: [...(t.kids || [])], image: t.image || "" };
+    }
+    this._renderEditor();
+  }
+
+  async _saveForm() {
+    const f = this._editor.form;
+    if (!f.name.trim()) { this._showToast(this._t("error", { e: this._t("name") })); return; }
+    const item = f.kind === "kid"
+      ? { id: f.id, name: f.name, color: f.color, avatar: f.avatar, photo: f.mode === "photo" ? f.photo : "", person: f.mode === "person" ? f.person : "" }
+      : { id: f.id, name: f.name, category: f.category, points: parseInt(f.points, 10) || 1, icon: f.icon, color: f.color, kids: f.kids, image: f.image };
+    this._guarded(this._t("pin_parent"), (pin) => this._edit({ action: f.kind === "kid" ? "save_kid" : "save_task", item, ...(pin ? { pin } : {}) }), () => {
+      this._editor.form = null;
+      this._renderEditor();
+      this._showToast(this._t("saved"));
+    });
+  }
+
+  async _upload(field, file) {
+    const f = this._editor.form;
+    if (!file) return;
+    f.uploading = true; this._renderEditor();
+    try {
+      const dataUrl = await this._resize(file, 512);
+      this._guarded(this._t("pin_parent"), (pin) => this._edit({ action: "upload", data: dataUrl, ...(pin ? { pin } : {}) }), (r) => {
+        f[field] = r.url; f.uploading = false; this._renderEditor();
+      });
+    } catch (e) {
+      f.uploading = false; this._renderEditor(); this._showToast(this._t("error", { e: e.message || e }));
+    }
+  }
+
+  _resize(file, max) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("read"));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error("image"));
+        img.onload = () => {
+          const scale = Math.min(1, max / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL("image/jpeg", 0.85));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  _move(kind, id, dir) {
+    const list = kind === "kid" ? this._data.kids.map((k) => k.id) : this._data.tasks.map((t) => t.id);
+    const i = list.indexOf(id);
+    if (kind === "task") {
+      // move within the same visible group only
+      const task = this._data.tasks[i];
+      let j = i + dir;
+      while (j >= 0 && j < list.length) {
+        const other = this._data.tasks[j];
+        const same = this._editor.tab === "shop" ? other.category === "spend" : other.category !== "spend";
+        if (same && (this._editor.tab === "shop" || other.category === task.category)) break;
+        j += dir;
+      }
+      if (j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]];
+    } else {
+      const j = i + dir;
+      if (j < 0 || j >= list.length) return;
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    this._guarded(this._t("pin_parent"), (pin) => this._edit({ action: kind === "kid" ? "order_kids" : "order_tasks", order: list, ...(pin ? { pin } : {}) }));
+  }
+
+  _delete(kind, id) {
+    if (this._editor.confirm !== id) { this._editor.confirm = id; this._renderEditor(); return; }
+    this._editor.confirm = null;
+    this._guarded(this._t("pin_parent"), (pin) => this._edit({ action: kind === "kid" ? "delete_kid" : "delete_task", id, ...(pin ? { pin } : {}) }));
+  }
+
+  // ------------------------------------------------------------- events
+  _onClick(ev) {
+    const el = ev.target.closest("button, [data-kid]");
+    if (!el || !this.shadowRoot.contains(el)) return;
+    const d = el.dataset;
+    if (d.key) { ev.stopPropagation(); this._padKey(d.key); return; }
+    if (d.kid) {
+      this._sel = d.kid;
       try { localStorage.setItem("kids-stars-sel", this._sel); } catch (e) { /* ignore */ }
-      this._render();
-    }));
-    root.querySelectorAll("[data-task]").forEach((el) => el.addEventListener("click", () => this._runTask(el.dataset.task)));
-    root.querySelectorAll("[data-key]").forEach((el) => el.addEventListener("click", (ev) => { ev.stopPropagation(); this._padKey(el.dataset.key); }));
-    root.querySelectorAll("[data-act]").forEach((el) => el.addEventListener("click", () => {
-      const a = el.dataset.act;
-      if (a === "recap") { this._recap = true; this._render(); }
-      if (a === "close-recap") { this._recap = false; if (location.hash === "#kids-stars-recap") history.replaceState(null, "", location.pathname + location.search); this._render(); }
-      if (a === "undo") { this._toast = null; this._runUndo(); }
-      if (a === "lock") this._call("lock", {}).catch(() => {});
-    }));
+      this._renderMain();
+      return;
+    }
+    if (d.task) { this._runTask(d.task); return; }
+    if (d.etab) { this._editor = { tab: d.etab, form: null, confirm: null }; this._renderEditor(); return; }
+    if (d.add) { this._startForm(d.add === "kids" ? "kid" : "task", null, d.add); return; }
+    if (d.editit) { const [k, id] = d.editit.split(":"); this._startForm(k, id, this._editor.tab); return; }
+    if (d.delit) { const [k, id] = d.delit.split(":"); this._delete(k, id); return; }
+    if (d.move) { const [k, id, dir] = d.move.split(":"); this._move(k, id, parseInt(dir, 10)); return; }
+    if (d.kmode) { this._editor.form.mode = d.kmode; this._renderEditor(); return; }
+    if (d.cat) { this._editor.form.category = d.cat; this._renderEditor(); return; }
+    switch (d.act) {
+      case "recap": this._recap = true; this._renderOverlay(); break;
+      case "close-recap":
+        this._recap = false;
+        if (location.hash === "#kids-stars-recap") history.replaceState(null, "", location.pathname + location.search);
+        this._renderOverlay(); break;
+      case "undo": this._toast = null; this._runUndo(); break;
+      case "lock": this._service("lock", {}).catch(() => {}); break;
+      case "parent": this._openEditor(); break;
+      case "close-editor": this._editor = null; this._renderEditor(); break;
+      case "form-cancel": this._editor.form = null; this._renderEditor(); break;
+      case "form-save": this._saveForm(); break;
+      case "rm-img": this._editor.form.image = ""; this._renderEditor(); break;
+      default: break;
+    }
+  }
+
+  _onInput(ev) {
+    const t = ev.target;
+    const f = this._editor?.form;
+    if (!f) return;
+    if (t.dataset.f) f[t.dataset.f] = t.value;
+    if (t.dataset.kidchk) {
+      const id = t.dataset.kidchk;
+      f.kids = t.checked ? [...new Set([...f.kids, id])] : f.kids.filter((x) => x !== id);
+    }
+    if (t.dataset.upload && ev.type === "change") this._upload(t.dataset.upload, t.files?.[0]);
+  }
+}
+
+// --------------------------------------------------------- visual editor
+class KidsStarsCardEditor extends HTMLElement {
+  setConfig(config) { this._config = { ...config }; this._render(); }
+  set hass(hass) { this._hass = hass; if (this._form) this._form.hass = hass; else this._render(); }
+  _t(k) {
+    const l = (this._hass?.locale?.language || "en").split("-")[0];
+    return (I18N[l] || I18N.en)[k] ?? I18N.en[k] ?? k;
+  }
+  _render() {
+    if (!this._hass || !this._config) return;
+    if (!this._form) {
+      this._form = document.createElement("ha-form");
+      this._form.addEventListener("value-changed", (ev) => {
+        this._config = { ...this._config, ...ev.detail.value };
+        Object.keys(this._config).forEach((k) => { if (this._config[k] === "" || this._config[k] === undefined) delete this._config[k]; });
+        this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this._config }, bubbles: true, composed: true }));
+      });
+      this.appendChild(this._form);
+    }
+    this._form.hass = this._hass;
+    this._form.data = { theme: "default", mode: "full", sounds: true, voice: false, ...this._config };
+    this._form.schema = [
+      { name: "title", selector: { text: {} } },
+      { name: "theme", selector: { select: { mode: "dropdown", options: Object.keys(THEMES).map((v) => ({ value: v, label: this._t(`th_${v}`) })) } } },
+      { name: "mode", selector: { select: { mode: "dropdown", options: [{ value: "full", label: this._t("mode_full") }, { value: "recap", label: this._t("mode_recap") }] } } },
+      { name: "sounds", selector: { boolean: {} } },
+      { name: "voice", selector: { boolean: {} } },
+    ];
+    this._form.computeLabel = (s) => this._t(`ed_${s.name}`);
   }
 }
 
@@ -525,13 +948,72 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;-we
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.row,.rw,.fact,.day{opacity:1}}
 `;
 
+
+const CSS_V2 = `
+.wrap.themed{background:var(--ks-bg);padding:16px;border-radius:28px}
+.wrap.themed .head,.wrap.themed .kid:not(.sel),.wrap.themed .banner{background:var(--ks-head);backdrop-filter:blur(2px)}
+.wrap.themed .ch{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.head{position:relative;overflow:hidden}
+.deco{position:absolute;inset:0;pointer-events:none;display:flex;justify-content:space-between;align-items:center;padding:0 10px;font-size:22px;opacity:.55}
+.deco span{animation:float 4s ease-in-out infinite;animation-delay:calc(var(--i) * .6s)}
+.parb{padding:6px 14px;border-radius:99px;font-weight:800;font-size:13px;min-height:36px;background:rgba(127,127,127,.2)}
+.avimg{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--c,#fff);vertical-align:middle}
+.avimg.big{width:96px;height:96px}
+.kid .bdg{position:absolute;top:8px;right:10px;font-size:22px;animation:breathe 3s ease-in-out infinite}
+.shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:1200px) and (min-width:901px){.shop{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.shopi{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:18px;text-align:center;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 6%,transparent));border:2px solid color-mix(in srgb,var(--c) 50%,transparent);transition:transform .12s}
+.shopi:active{transform:scale(.94)}
+.shopi.poor{opacity:.55;filter:saturate(.6)}
+.simg{width:100%;height:58px;display:flex;align-items:center;justify-content:center}
+.simg img{max-width:100%;max-height:58px;border-radius:12px;object-fit:cover}
+.simg ha-icon{--mdc-icon-size:36px;color:var(--c);animation:wob 4s ease-in-out infinite;animation-delay:var(--d)}
+.sn{font-size:12.5px;font-weight:800;line-height:1.15}
+.sp{font-size:13px;font-weight:900;color:var(--c)}
+.padov{z-index:1002}
+.edov{z-index:1001;align-items:flex-start;overflow:auto}
+.ed{position:relative;width:min(760px,100%);margin-top:20px;padding:18px;border-radius:26px;background:var(--card-background-color,#1f2430);color:var(--primary-text-color,#fff);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.edh{font-size:22px;font-weight:900;margin-bottom:10px}
+.etabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.etab{padding:8px 14px;border-radius:99px;background:rgba(127,127,127,.15);font-weight:800;min-height:40px}
+.etab.on{background:var(--primary-color,#03a9f4);color:#fff}
+.erow{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:8px;margin:6px 0;border-radius:16px;border-left:5px solid var(--c);background:rgba(127,127,127,.1)}
+.eav{font-size:30px;text-align:center}.eav .avimg{width:44px;height:44px}.eav ha-icon{color:var(--c);--mdc-icon-size:30px}
+.en{font-weight:800}.en small{display:block;font-weight:500;opacity:.7;font-size:12px}
+.ep{font-weight:900}
+.rb{display:flex;gap:2px}.rb button{min-width:38px;min-height:38px;border-radius:10px;font-size:16px}
+.rb button.danger{background:#e53935;color:#fff;font-size:12px;font-weight:800;padding:0 8px}
+.eadd{width:100%;margin-top:8px;min-height:48px;border-radius:16px;border:2px dashed rgba(127,127,127,.5);font-weight:900;font-size:16px}
+.eempty{opacity:.7;padding:12px;text-align:center}
+.form{display:grid;gap:12px}
+.ef{display:grid;gap:6px;font-weight:800}
+.ef input,.ef select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid rgba(127,127,127,.4);background:rgba(127,127,127,.08);color:inherit}
+.ef input[type=color]{padding:2px;width:80px}
+.ef input.emo{font-size:28px;width:110px;text-align:center}
+.segs{display:flex;gap:6px;flex-wrap:wrap}
+.seg{padding:8px 14px;border-radius:99px;background:rgba(127,127,127,.15);font-weight:800;min-height:40px}
+.seg.on{background:var(--primary-color,#03a9f4);color:#fff}
+.chks{display:flex;flex-wrap:wrap;gap:8px}
+.chk{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:rgba(127,127,127,.12);font-weight:700}
+.chk input{width:20px;height:20px}
+.upl{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;background:rgba(127,127,127,.18);font-weight:800;cursor:pointer;width:max-content}
+.prev{max-width:140px;max-height:140px;border-radius:14px;object-fit:cover}
+.fbtn{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+.primary,.ghost{min-height:46px;padding:0 20px;border-radius:14px;font-weight:900}
+.primary{background:var(--primary-color,#03a9f4);color:#fff}
+.ghost{background:rgba(127,127,127,.18)}.ghost.sm{min-height:36px;font-size:13px}
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(8deg)}}
+`;
+
+if (!customElements.get("kids-stars-card-editor")) customElements.define("kids-stars-card-editor", KidsStarsCardEditor);
 if (!customElements.get("kids-stars-card")) {
   customElements.define("kids-stars-card", KidsStarsCard);
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: "kids-stars-card",
     name: "Kids Stars",
-    description: "Playful star chart for kids: chores, rewards, parent PIN and weekly recap.",
+    description: "Playful star chart for kids: chores, rewards shop, parent PIN and weekly recap.",
     preview: false,
     documentationURL: "https://github.com/crazyhome-labs/kids-stars",
   });

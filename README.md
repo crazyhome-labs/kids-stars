@@ -1,75 +1,79 @@
 # ⭐ Kids Stars
 
 **A playful star chart for kids, right inside Home Assistant.**
-Give stars for chores, take some away for misbehaviour, let kids spend them on rewards — and every Sunday, enjoy a *Spotify Wrapped*-style recap of the week.
+
+[English](README.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Español](README.es.md)
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz/)
 [![Validate](https://github.com/crazyhome-labs/kids-stars/actions/workflows/validate.yml/badge.svg)](https://github.com/crazyhome-labs/kids-stars/actions/workflows/validate.yml)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-☕-FFDD00)](https://www.buymeacoffee.com/crazyhomelabs)
 
-> 📸 _Screenshots coming soon._
+Give stars for chores, take some away for misbehaviour, let kids spend them in a rewards shop — and every week, enjoy a *Spotify Wrapped*-style recap.
+
+![The card on a wall tablet (test kids)](docs/screenshot.png)
 
 ## ✨ Features
 
-- 👧👦 **Any number of kids** – name, emoji avatar and colour for each.
-- 🟢🔴🎁 **Fully custom buttons** – tasks that earn stars, behaviours that cost stars, and rewards kids can buy (video games, picking the movie…). 29 ready-made tasks included in **English, French, German and Spanish**.
-- 🔐 **Parent PIN made for shared wall tablets** – kids can see everything but can't give themselves stars. The built-in keypad never opens the Android keyboard. Parent accounts skip the PIN; the tablet stays unlocked for a few minutes after the code.
-- 🎉 **Made for kids** – animated avatars, twinkling stars, confetti, glowing selected kid, ranks (*Super champion*, *Red zone*…).
-- 🎬 **Weekly recap** – per-kid stats, "champion of" title, best day, family duel and a day-by-day timeline.
-- 🔄 **Automatic weekly reset** – every kid starts again with the same number of stars on the day and time you choose.
-- 📈 **One sensor per kid** for history, statistics and your own automations.
-- 🏠 **100 % local** – no cloud, no account, everything stays in your Home Assistant.
+- 👧👦 **Any number of kids** – name, emoji, **photo** or Home Assistant person picture, and a colour each.
+- 🟢🔴 **Fully custom buttons** – good deeds that earn stars, behaviours that cost stars. Each button can be for **everyone or only some kids**. 29 ready-made tasks in English, French, German and Spanish.
+- 🎁 **Rewards shop** – rewards with a picture and a price; kids see what they can afford and how many stars are missing.
+- 🏅 **Badges** – bronze, silver, gold, diamond, rocket and crown, unlocked with all the stars ever earned.
+- ⚙️ **Parent mode inside the card** – add, edit, reorder and delete kids, tasks and rewards, upload photos — protected by the parent PIN.
+- 🔐 **PIN made for shared wall tablets** – kids see everything but can't give themselves stars. Built-in keypad (no Android keyboard), parent accounts skip the PIN, stays unlocked for a few minutes.
+- 🎉 **Made for kids** – animations, confetti, 6 themes (space, dinosaurs, princess, football, ocean…), sounds and optional voice congratulations.
+- 🎬 **Weekly recap** – per-kid stats, "champion of" title, best day, badges, family duel and a day-by-day timeline.
+- 🔄 **Automatic weekly reset**, one **sensor per kid**, services and events for your automations. **100 % local.**
 
 ## 📦 Installation
 
 ### HACS (recommended)
 1. HACS → ⋮ → **Custom repositories** → add `https://github.com/crazyhome-labs/kids-stars` as **Integration**.
 2. Search **Kids Stars**, download it, then **restart Home Assistant**.
-3. **Settings → Devices & services → Add integration → Kids Stars**.
+3. **Settings → Devices & services → Add integration → Kids Stars**: enter your kids' names and a parent PIN.
 
 ### Manual
-Copy `custom_components/kids_stars` into your `config/custom_components` folder and restart Home Assistant.
+Copy `custom_components/kids_stars` into `config/custom_components` and restart Home Assistant.
 
 ## 🧩 Add the card
 
-The card is registered automatically. Add a **manual card** (works best in a *Panel* or *Sections* view, full width):
+The card is registered automatically. Create a view of type **Panel** (best on a tablet), add a card and search **Kids Stars** – everything is set in the visual editor:
 
 ```yaml
 type: custom:kids-stars-card
+theme: space
+sounds: true
+voice: false
 ```
 
-Options:
+| Option | Description |
+|---|---|
+| `title` | Custom title |
+| `theme` | `default`, `space`, `dino`, `princess`, `football`, `ocean` |
+| `mode` | `full` (chart) or `recap` (recap only) |
+| `sounds` | Sound effects (`true`/`false`) |
+| `voice` | Spoken congratulations (`true`/`false`) |
 
-| Option  | Default            | Description                                   |
-|---------|--------------------|-----------------------------------------------|
-| `title` | translated         | Custom title in the header                    |
-| `mode`  | `full`             | `full` (chart) or `recap` (recap only)        |
+**Open the recap automatically:** add `#kids-stars-recap` to the dashboard URL (e.g. with Fully Kiosk *Load URL*).
 
-**Open the recap automatically:** add `#kids-stars-recap` to the dashboard URL (handy with Fully Kiosk's *Load URL*).
+## ⚙️ Customise
 
-## ⚙️ Configuration
+Tap **⚙️ Parents** on the card (PIN asked on the tablet) to manage kids, tasks and the shop. Rules (PIN, weekly stars, reward goal, reset day/time, unlock duration, parent accounts) are in **Settings → Devices & services → Kids Stars → Configure**.
 
-Everything is done from **Settings → Devices & services → Kids Stars → Configure**:
-
-- **Kids** – add, edit (name, avatar, colour, current stars) or remove.
-- **Tasks** – add, edit, reorder or remove buttons (name, type, stars, icon, colour).
-- **Settings** – parent PIN, weekly stars, reward goal, reset day & time, unlock duration, parent accounts.
-
-> 💡 **Tip for wall tablets:** create a dedicated non-admin Home Assistant user for the tablet and select your own accounts as *parent accounts*.
+> 💡 **Wall tablet tip:** give the tablet its own **non-admin** Home Assistant user and tick your own accounts as *parent accounts*.
 
 ## 🤖 Services & events
 
-| Service | What it does |
+| Service | |
 |---|---|
-| `kids_stars.apply_task` | Apply a task to a kid (`kid`, `task_id`, optional `pin`) |
-| `kids_stars.adjust_points` | Add/remove stars with a free reason |
-| `kids_stars.undo` | Cancel the last change |
-| `kids_stars.unlock` / `kids_stars.lock` | Unlock / lock the buttons |
-| `kids_stars.reset_week` | Start a new week now |
+| `kids_stars.apply_task` | `kid`, `task_id`, optional `pin` |
+| `kids_stars.adjust_points` | `kid`, `points` (+/-), `reason` |
+| `kids_stars.undo` | |
+| `kids_stars.unlock` / `kids_stars.lock` | |
+| `kids_stars.reset_week` | |
 
-Events: `kids_stars_points_changed` (every change, with `by_parent`) and `kids_stars_week_reset` (with final scores).
+Events: `kids_stars_points_changed` (`kid`, `task`, `points`, `balance`, `by_parent`) · `kids_stars_week_reset` (`scores`).
 
-Example – get a phone notification when stars are given from the tablet:
+Example – phone notification when stars are given from the tablet:
 
 ```yaml
 triggers:
@@ -86,11 +90,11 @@ actions:
 
 ## 🌍 Translations
 
-English, Français, Deutsch, Español. Pull requests for more languages are very welcome!
+English, Français, Deutsch, Español – pull requests for more languages are welcome!
 
 ## ☕ Support
 
-If Kids Stars makes your evenings a bit calmer, you can [buy me a coffee](https://www.buymeacoffee.com/crazyhomelabs). Thank you! 💛
+If Kids Stars makes your evenings calmer, you can [buy me a coffee](https://www.buymeacoffee.com/crazyhomelabs) ☕ Thank you! 💛
 
 ## 📄 License
 

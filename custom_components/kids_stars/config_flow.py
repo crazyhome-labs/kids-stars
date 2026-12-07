@@ -308,10 +308,17 @@ class KidsStarsOptionsFlow(OptionsFlow):
                     }
                 )
 
+        # Only real people: users linked to a "person" (hides MQTT, panels, etc.).
+        person_users = {
+            st.attributes.get("user_id") for st in self.hass.states.async_all("person")
+        } - {None}
+        selected = set(opts.get(CONF_PARENT_USERS, []))
         users = [
             sel.SelectOptionDict(value=u.id, label=u.name or u.id)
             for u in await self.hass.auth.async_get_users()
-            if not u.system_generated and u.is_active
+            if not u.system_generated
+            and u.is_active
+            and (not person_users or u.id in person_users or u.id in selected)
         ]
         schema = vol.Schema(
             {

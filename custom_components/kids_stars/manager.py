@@ -46,6 +46,8 @@ from .const import (
     EVENT_WEEK_RESET,
     MAX_HISTORY,
     MAX_PIN_ATTEMPTS,
+    BADGES,
+    LOCK_KEY,
     PIN_LOCKOUT_SECONDS,
     SIGNAL_UPDATE,
     STORAGE_KEY,
@@ -69,9 +71,10 @@ class KidsStarsManager:
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, STORAGE_KEY)
         self.data: dict[str, Any] = {}
         self._unsub_reset: CALLBACK_TYPE | None = None
-        self._unlocked_until: datetime | None = None
-        self._pin_fails = 0
-        self._pin_lock_until: datetime | None = None
+        # Lock state lives in hass.data so it survives integration reloads.
+        self._lock: dict[str, Any] = hass.data.setdefault(
+            LOCK_KEY, {"until": None, "fails": 0, "lock_until": None}
+        )
 
     # ------------------------------------------------------------------ setup
     async def async_load(self) -> None:
@@ -85,6 +88,9 @@ class KidsStarsManager:
         stored.setdefault("history", [])
         stored.setdefault("last_week", None)
         stored.setdefault("week_start", dt_util.now().date().isoformat())
+        stored.setdefault("lifetime", {})
+        for task in stored["tasks"]:
+            task.setdefault("kids", [])
         for kid in stored["kids"]:
             stored["points"].setdefault(kid["id"], self.weekly_points)
         self.data = stored
@@ -110,6 +116,7 @@ class KidsStarsManager:
             "history": [],
             "last_week": None,
             "week_start": dt_util.now().date().isoformat(),
+            "lifetime": {},
         }
 
     @callback
@@ -190,8 +197,8 @@ class KidsStarsManager:
         """Snapshot sent to the card."""
         now = dt_util.utcnow()
         unlocked_left = 0
-        if self._unlocked_until and self._unlocked_until > now:
-            unlocked_left = int((self._unlocked_until - now).total_seconds())
+        if self._lock["until"] and self._lock["until"] > now:
+            unlocked_left = int((self._lock["until"] - now).total_seconds())
         return {
             "kids": self.data["kids"],
             "tasks": self.data["tasks"],
@@ -199,6 +206,8 @@ class KidsStarsManager:
             "history": self.data["history"],
             "last_week": self.data["last_week"],
             "week_start": self.data["week_start"],
+            "lifetime": self.data["lifetime"],
+            "badges": [{"stars": s, "id": b} for s, b in BADGES],
             "settings": {
                 "weekly_points": self.weekly_points,
                 "reward_goal": self.reward_goal,
@@ -229,8 +238,8 @@ class KidsStarsManager:
         if await self._async_is_parent(user_id):
             return None
         now = dt_util.utcnow()
-        if self._unlocked_until and self._unlocked_until > now:
-            self._unlocked_until = now + timedelta(minutes=self.unlock_minutes)
+        if self._lock["until"] and self._lock["until"] > now:
+            self._lock["until"] = now + timedelta(minutes=self.unlock_minutes)
             return None
         if not pin:
             return ERR_LOCKED
@@ -238,22 +247,22 @@ class KidsStarsManager:
 
     def _try_pin(self, pin: str) -> str | None:
         now = dt_util.utcnow()
-        if self._pin_lock_until and self._pin_lock_until > now:
+        if self._lock["lock_until"] and self._lock["lock_until"] > now:
             return ERR_LOCKED_OUT
         if hmac.compare_digest(str(pin), self.pin):
-            self._pin_fails = 0
-            self._unlocked_until = now + timedelta(minutes=self.unlock_minutes)
+            self._lock["fails"] = 0
+            self._lock["until"] = now + timedelta(minutes=self.unlock_minutes)
             return None
-        self._pin_fails += 1
-        if self._pin_fails >= MAX_PIN_ATTEMPTS:
-            self._pin_fails = 0
-            self._pin_lock_until = now + timedelta(seconds=PIN_LOCKOUT_SECONDS)
+        self._lock["fails"] += 1
+        if self._lock["fails"] >= MAX_PIN_ATTEMPTS:
+            self._lock["fails"] = 0
+            self._lock["lock_until"] = now + timedelta(seconds=PIN_LOCKOUT_SECONDS)
             return ERR_LOCKED_OUT
         return ERR_WRONG_PIN
 
     async def async_unlock(self, user_id: str | None, pin: str) -> str | None:
         if not self.pin or await self._async_is_parent(user_id):
-            self._unlocked_until = dt_util.utcnow() + timedelta(minutes=self.unlock_minutes)
+            self._lock["until"] = dt_util.utcnow() + timedelta(minutes=self.unlock_minutes)
             self._changed()
             return None
         err = self._try_pin(pin)
@@ -262,7 +271,7 @@ class KidsStarsManager:
 
     @callback
     def lock(self) -> None:
-        self._unlocked_until = None
+        self._lock["until"] = None
         self._changed()
 
     # --------------------------------------------------------------- actions
@@ -282,6 +291,8 @@ class KidsStarsManager:
         if task_id:
             task = self.task(task_id)
             if task is None:
+                return {"success": False, "error": ERR_UNKNOWN_TASK}
+            if task.get("kids") and kid_id not in task["kids"]:
                 return {"success": False, "error": ERR_UNKNOWN_TASK}
             cat = task["category"]
             amount = abs(int(task["points"]))
@@ -304,6 +315,8 @@ class KidsStarsManager:
         after = max(0, before + delta)
         applied = after - before
         self.data["points"][kid_id] = after
+        if applied > 0:
+            self.data["lifetime"][kid_id] = int(self.data["lifetime"].get(kid_id, 0)) + applied
 
         entry = {
             "id": _new_id("h"),
@@ -344,6 +357,10 @@ class KidsStarsManager:
         entry = self.data["history"].pop()
         kid_id = entry["kid"]
         self.data["points"][kid_id] = max(0, self.points(kid_id) - int(entry["points"]))
+        if int(entry["points"]) > 0:
+            self.data["lifetime"][kid_id] = max(
+                0, int(self.data["lifetime"].get(kid_id, 0)) - int(entry["points"])
+            )
         self._changed()
         return {"success": True, "balance": self.points(kid_id), "undone": entry}
 
@@ -430,3 +447,66 @@ class KidsStarsManager:
         new = max(0, min(len(tasks) - 1, idx + direction))
         tasks.insert(new, tasks.pop(idx))
         await self.async_save_now()
+
+    # ----------------------------------------------------- card editor helpers
+    async def async_save_kid(self, item: dict[str, Any]) -> tuple[str, bool]:
+        """Create or update a kid. Returns (id, created)."""
+        fields = {k: item[k] for k in ("name", "avatar", "color", "photo", "person") if k in item}
+        if item.get("id") and self.kid(item["id"]):
+            self.kid(item["id"]).update(fields)
+            await self.async_save_now()
+            self._changed()
+            return item["id"], False
+        idx = len(self.data["kids"])
+        kid = {
+            "id": _new_id("k"),
+            "avatar": DEFAULT_AVATARS[idx % len(DEFAULT_AVATARS)],
+            "color": DEFAULT_COLORS[idx % len(DEFAULT_COLORS)],
+            **fields,
+        }
+        self.data["kids"].append(kid)
+        self.data["points"][kid["id"]] = self.weekly_points
+        await self.async_save_now()
+        self._changed()
+        return kid["id"], True
+
+    async def async_save_task(self, item: dict[str, Any]) -> str:
+        fields = {
+            k: item[k] for k in ("name", "category", "points", "icon", "color", "kids", "image") if k in item
+        }
+        if "points" in fields:
+            fields["points"] = abs(int(fields["points"]))
+        if item.get("id") and self.task(item["id"]):
+            self.task(item["id"]).update(fields)
+            task_id = item["id"]
+        else:
+            task_id = _new_id("t")
+            self.data["tasks"].append({"id": task_id, "kids": [], "icon": "mdi:star", **fields})
+        await self.async_save_now()
+        self._changed()
+        return task_id
+
+    async def async_delete(self, kind: str, item_id: str) -> None:
+        if kind == "kid":
+            await self.async_remove_kid(item_id)
+            for task in self.data["tasks"]:
+                if item_id in task.get("kids", []):
+                    task["kids"].remove(item_id)
+        else:
+            await self.async_remove_task(item_id)
+        await self.async_save_now()
+        self._changed()
+
+    async def async_reorder(self, kind: str, order: list[str]) -> None:
+        key = "kids" if kind == "kid" else "tasks"
+        pos = {item_id: i for i, item_id in enumerate(order)}
+        self.data[key].sort(key=lambda x: pos.get(x["id"], len(pos)))
+        await self.async_save_now()
+        self._changed()
+
+    def is_unlocked(self) -> bool:
+        until = self._lock["until"]
+        return bool(until and until > dt_util.utcnow())
+
+    async def async_is_parent(self, user_id: str | None) -> bool:
+        return await self._async_is_parent(user_id)

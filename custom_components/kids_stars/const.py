@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "kids_stars"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 STORAGE_VERSION = 1
 STORAGE_KEY = "kids_stars.data"
@@ -63,3 +63,11 @@ ERR_UNKNOWN_TASK = "unknown_task"
 ERR_NOTHING_TO_UNDO = "nothing_to_undo"
 
 SIGNAL_UPDATE = "kids_stars_update"
+
+MEDIA_URL = "/kids_stars_media"
+MEDIA_DIR = "kids_stars_media"
+MAX_UPLOAD_BYTES = 3 * 1024 * 1024
+LOCK_KEY = "kids_stars_lock"
+
+# Lifetime badges: (stars earned in total, badge id)
+BADGES = [(10, "bronze"), (50, "silver"), (100, "gold"), (250, "diamond"), (500, "rocket"), (1000, "crown")]

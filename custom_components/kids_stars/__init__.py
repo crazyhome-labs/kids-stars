@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import base64
 import logging
 from pathlib import Path
+import re
+import uuid
 from typing import Any
 
 import voluptuous as vol
@@ -21,7 +24,11 @@ from homeassistant.helpers.typing import ConfigType
 
 from .const import (
     CARD_URL,
+    CATEGORIES,
     DOMAIN,
+    MAX_UPLOAD_BYTES,
+    MEDIA_DIR,
+    MEDIA_URL,
     SERVICE_ADJUST,
     SERVICE_APPLY_TASK,
     SERVICE_LOCK,
@@ -71,7 +78,13 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     )
     add_extra_js_url(hass, f"{CARD_URL}?v={VERSION}")
 
+    media_dir = Path(hass.config.path(MEDIA_DIR))
+    await hass.async_add_executor_job(lambda: media_dir.mkdir(exist_ok=True))
+    # Photos get random, unguessable file names.
+    await hass.http.async_register_static_paths([StaticPathConfig(MEDIA_URL, str(media_dir), True)])
+
     websocket_api.async_register_command(hass, ws_subscribe)
+    websocket_api.async_register_command(hass, ws_edit)
     _register_services(hass)
     return True
 
@@ -210,3 +223,130 @@ def ws_subscribe(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     connection.subscriptions[msg["id"]] = async_dispatcher_connect(hass, SIGNAL_UPDATE, forward)
     connection.send_result(msg["id"])
     forward()
+
+
+# ------------------------------------------------------- card editor (parents)
+_COLOR = re.compile(r"^#[0-9a-fA-F]{6}$")
+_MEDIA = re.compile(r"^/kids_stars_media/[0-9a-f]{32}\.(jpg|png|webp)$")
+
+
+def _clean_kid(item: dict[str, Any]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    if item.get("id"):
+        out["id"] = str(item["id"])
+    if "name" in item:
+        name = str(item["name"]).strip()[:40]
+        if not name:
+            raise vol.Invalid("name")
+        out["name"] = name
+    if "avatar" in item:
+        out["avatar"] = str(item["avatar"]).strip()[:8] or "⭐"
+    if "color" in item and _COLOR.match(str(item["color"])):
+        out["color"] = str(item["color"])
+    if "photo" in item:
+        photo = str(item["photo"] or "")
+        out["photo"] = photo if _MEDIA.match(photo) else ""
+    if "person" in item:
+        person = str(item["person"] or "")
+        out["person"] = person if re.match(r"^person\.[a-z0-9_]+$", person) else ""
+    return out
+
+
+def _clean_task(item: dict[str, Any], kid_ids: set[str]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    if item.get("id"):
+        out["id"] = str(item["id"])
+    if "name" in item:
+        name = str(item["name"]).strip()[:60]
+        if not name:
+            raise vol.Invalid("name")
+        out["name"] = name
+    if "category" in item:
+        if item["category"] not in CATEGORIES:
+            raise vol.Invalid("category")
+        out["category"] = item["category"]
+    if "points" in item:
+        out["points"] = max(1, min(1000, abs(int(item["points"]))))
+    if "icon" in item:
+        icon = str(item["icon"] or "mdi:star")
+        out["icon"] = icon if re.match(r"^[a-z0-9-]+:[a-z0-9-]+$", icon) else "mdi:star"
+    if "color" in item and _COLOR.match(str(item["color"])):
+        out["color"] = str(item["color"])
+    if "kids" in item:
+        out["kids"] = [k for k in item["kids"] or [] if k in kid_ids]
+    if "image" in item:
+        image = str(item["image"] or "")
+        out["image"] = image if _MEDIA.match(image) else ""
+    return out
+
+
+def _write_file(path: Path, data: bytes) -> None:
+    path.write_bytes(data)
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "kids_stars/edit",
+        vol.Required("action"): vol.In(
+            ["unlock", "save_kid", "delete_kid", "save_task", "delete_task", "order_kids", "order_tasks", "upload"]
+        ),
+        vol.Optional("pin"): str,
+        vol.Optional("item"): dict,
+        vol.Optional("id"): str,
+        vol.Optional("order"): [str],
+        vol.Optional("data"): str,
+    }
+)
+@websocket_api.async_response
+async def ws_edit(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Parent mode of the card. Needs a parent account or the parent PIN."""
+    mgr: KidsStarsManager | None = hass.data.get(DOMAIN)
+    if mgr is None:
+        connection.send_error(msg["id"], "not_found", "Kids Stars is not set up")
+        return
+    err = await mgr.async_check_access(connection.user.id if connection.user else None, msg.get("pin"))
+    if err:
+        connection.send_result(msg["id"], {"success": False, "error": err})
+        return
+
+    action = msg["action"]
+    result: dict[str, Any] = {"success": True}
+    reload = False
+    try:
+        if action == "save_kid":
+            kid_id, created = await mgr.async_save_kid(_clean_kid(msg.get("item", {})))
+            result["id"] = kid_id
+            reload = created
+        elif action == "delete_kid":
+            await mgr.async_delete("kid", msg["id"])
+            reload = True
+        elif action == "save_task":
+            kid_ids = {k["id"] for k in mgr.data["kids"]}
+            result["id"] = await mgr.async_save_task(_clean_task(msg.get("item", {}), kid_ids))
+        elif action == "delete_task":
+            await mgr.async_delete("task", msg["id"])
+        elif action in ("order_kids", "order_tasks"):
+            await mgr.async_reorder("kid" if action == "order_kids" else "task", msg.get("order", []))
+        elif action == "upload":
+            raw = base64.b64decode(msg.get("data", "").split(",")[-1], validate=False)
+            if len(raw) > MAX_UPLOAD_BYTES:
+                raise vol.Invalid("too_big")
+            if raw[:3] == b"\xff\xd8\xff":
+                ext = "jpg"
+            elif raw[:8] == b"\x89PNG\r\n\x1a\n":
+                ext = "png"
+            elif raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+                ext = "webp"
+            else:
+                raise vol.Invalid("bad_image")
+            name = f"{uuid.uuid4().hex}.{ext}"
+            await hass.async_add_executor_job(_write_file, Path(hass.config.path(MEDIA_DIR)) / name, raw)
+            result["url"] = f"{MEDIA_URL}/{name}"
+        # "unlock" only checks access (done above)
+    except (vol.Invalid, ValueError, KeyError) as exc:
+        connection.send_result(msg["id"], {"success": False, "error": f"invalid:{exc}"})
+        return
+
+    connection.send_result(msg["id"], result)
+    if reload:
+        hass.config_entries.async_schedule_reload(mgr.entry.entry_id)
