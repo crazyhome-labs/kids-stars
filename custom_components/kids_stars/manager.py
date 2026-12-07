@@ -510,3 +510,12 @@ class KidsStarsManager:
 
     async def async_is_parent(self, user_id: str | None) -> bool:
         return await self._async_is_parent(user_id)
+
+    async def async_reset_lifetime(self, kid_id: str | None = None) -> None:
+        """Reset lifetime stars (badges) for one kid, or for everyone."""
+        if kid_id:
+            self.data["lifetime"].pop(kid_id, None)
+        else:
+            self.data["lifetime"] = {}
+        await self.async_save_now()
+        self._changed()

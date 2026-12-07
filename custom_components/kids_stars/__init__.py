@@ -288,7 +288,7 @@ def _write_file(path: Path, data: bytes) -> None:
     {
         vol.Required("type"): "kids_stars/edit",
         vol.Required("action"): vol.In(
-            ["unlock", "save_kid", "delete_kid", "save_task", "delete_task", "order_kids", "order_tasks", "upload"]
+            ["unlock", "save_kid", "delete_kid", "save_task", "delete_task", "order_kids", "order_tasks", "upload", "reset_badges"]
         ),
         vol.Optional("pin"): str,
         vol.Optional("item"): dict,
@@ -342,6 +342,8 @@ async def ws_edit(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
             name = f"{uuid.uuid4().hex}.{ext}"
             await hass.async_add_executor_job(_write_file, Path(hass.config.path(MEDIA_DIR)) / name, raw)
             result["url"] = f"{MEDIA_URL}/{name}"
+        elif action == "reset_badges":
+            await mgr.async_reset_lifetime(msg.get("item_id"))
         # "unlock" only checks access (done above)
     except (vol.Invalid, ValueError, KeyError) as exc:
         connection.send_result(msg["id"], {"success": False, "error": f"invalid:{exc}"})

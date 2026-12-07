@@ -3,7 +3,7 @@
  * through the `kids_stars/subscribe` websocket command; parent edits go
  * through `kids_stars/edit` (parent account or parent PIN required).
  */
-const KS_VERSION = "0.2.4";
+const KS_VERSION = "1.1";
 
 const I18N = {
   en: {
@@ -86,6 +86,7 @@ const I18N = {
 
 const I18N_V2 = {
   en: {
+    b_bronze: "Bronze", b_silver: "Silver", b_gold: "Gold", b_diamond: "Diamond", b_rocket: "Rocket", b_crown: "Crown", reset_badges: "Reset badges", badges_reset: "Badges reset ✅", reset_badges_confirm: "Tap again to reset all badges",
     crop_hint: "Drag to move, pinch or slide to zoom: put the face in the circle.", crop_ok: "Use this photo",
     parent: "⚙️ Parents", kids_tab: "👧 Kids", tasks_tab: "🟢🔴 Tasks", shop_tab: "🎁 Shop",
     add: "＋ Add", save: "Save", cancel: "Cancel", del: "Delete", confirm_del: "Sure?",
@@ -101,6 +102,7 @@ const I18N_V2 = {
     mode_full: "Star chart", mode_recap: "Weekly recap only", empty_list: "Nothing here yet.",
   },
   fr: {
+    b_bronze: "Bronze", b_silver: "Argent", b_gold: "Or", b_diamond: "Diamant", b_rocket: "Fusée", b_crown: "Couronne", reset_badges: "Remettre les badges à zéro", badges_reset: "Badges remis à zéro ✅", reset_badges_confirm: "Touche encore pour tout remettre à zéro",
     crop_hint: "Glisse pour déplacer, pince ou utilise le curseur pour zoomer : mets le visage dans le cercle.", crop_ok: "Utiliser cette photo",
     parent: "⚙️ Parents", kids_tab: "👧 Enfants", tasks_tab: "🟢🔴 Cases", shop_tab: "🎁 Boutique",
     add: "＋ Ajouter", save: "Enregistrer", cancel: "Annuler", del: "Supprimer", confirm_del: "Sûr ?",
@@ -116,6 +118,7 @@ const I18N_V2 = {
     mode_full: "Tableau d'étoiles", mode_recap: "Récap de la semaine seul", empty_list: "Rien pour l'instant.",
   },
   de: {
+    b_bronze: "Bronze", b_silver: "Silber", b_gold: "Gold", b_diamond: "Diamant", b_rocket: "Rakete", b_crown: "Krone", reset_badges: "Abzeichen zurücksetzen", badges_reset: "Abzeichen zurückgesetzt ✅", reset_badges_confirm: "Nochmal tippen zum Zurücksetzen",
     crop_hint: "Ziehen zum Verschieben, Finger oder Regler zum Zoomen: Gesicht in den Kreis.", crop_ok: "Dieses Foto verwenden",
     parent: "⚙️ Eltern", kids_tab: "👧 Kinder", tasks_tab: "🟢🔴 Aufgaben", shop_tab: "🎁 Shop",
     add: "＋ Hinzufügen", save: "Speichern", cancel: "Abbrechen", del: "Löschen", confirm_del: "Sicher?",
@@ -131,6 +134,7 @@ const I18N_V2 = {
     mode_full: "Sternentafel", mode_recap: "Nur Wochenrückblick", empty_list: "Noch nichts da.",
   },
   es: {
+    b_bronze: "Bronce", b_silver: "Plata", b_gold: "Oro", b_diamond: "Diamante", b_rocket: "Cohete", b_crown: "Corona", reset_badges: "Reiniciar insignias", badges_reset: "Insignias reiniciadas ✅", reset_badges_confirm: "Toca otra vez para reiniciar todo",
     crop_hint: "Arrastra para mover, pellizca o usa el control para hacer zoom: pon la cara en el círculo.", crop_ok: "Usar esta foto",
     parent: "⚙️ Padres", kids_tab: "👧 Niños", tasks_tab: "🟢🔴 Tareas", shop_tab: "🎁 Tienda",
     add: "＋ Añadir", save: "Guardar", cancel: "Cancelar", del: "Eliminar", confirm_del: "¿Seguro?",
@@ -424,7 +428,7 @@ class KidsStarsCard extends HTMLElement {
     const pop = this._popKid === k.id ? "pop" : "";
     return `<button class="kid ${sel ? "sel" : ""} ${pop}" data-kid="${esc(k.id)}" style="--c:${c}">
       <div class="tag">${sel ? this._t("its_you") : this._t("touch_me")}</div>
-      ${b.cur ? `<div class="bdg" title="${b.total}">${BADGE_EMOJI[b.cur.id] || "🏅"}</div>` : ""}
+      ${b.cur ? `<div class="bdg"><span class="bi">${BADGE_EMOJI[b.cur.id] || "🏅"}</span><span class="bl">${esc(this._t(`b_${b.cur.id}`))}<br>${b.total} ⭐</span></div>` : ""}
       <div class="av">${this._avatar(k)}</div>
       <div class="kn">${esc(k.name)}</div>
       <div class="sc">${p} <small>⭐</small></div>
@@ -654,7 +658,9 @@ class KidsStarsCard extends HTMLElement {
           <span class="ep">${t.category === "earn" ? "+" : "−"}${esc(t.points)}</span>${rowBtns("task", t.id)}</div>`;
       }).join("");
     }
-    return `${rows || `<div class="eempty">${this._t("empty_list")}</div>`}<button class="eadd" data-add="${tab}">${this._t("add")}</button>`;
+    const reset = tab === "kids" && d.kids.length
+      ? `<button class="ereset ${this._editor.confirm === "__badges" ? "danger" : ""}" data-act="reset-badges">🏅 ${this._editor.confirm === "__badges" ? this._t("reset_badges_confirm") : this._t("reset_badges")}</button>` : "";
+    return `${rows || `<div class="eempty">${this._t("empty_list")}</div>`}<button class="eadd" data-add="${tab}">${this._t("add")}</button>${reset}`;
   }
 
   _field(label, inner) { return `<div class="ef"><span>${label}</span>${inner}</div>`; }
@@ -914,6 +920,11 @@ class KidsStarsCard extends HTMLElement {
       case "form-save": this._saveForm(); break;
       case "crop-ok": this._cropDone(); break;
       case "crop-cancel": this._editor.crop = null; this._renderEditor(); break;
+      case "reset-badges":
+        if (this._editor.confirm !== "__badges") { this._editor.confirm = "__badges"; this._renderEditor(); break; }
+        this._editor.confirm = null;
+        this._guarded(this._t("pin_parent"), (pin) => this._edit({ action: "reset_badges", ...(pin ? { pin } : {}) }), () => this._showToast(this._t("badges_reset")));
+        break;
       case "rm-img": this._editor.form.image = ""; this._renderEditor(); break;
       default: break;
     }
@@ -1076,7 +1087,9 @@ const CSS_V2 = `
 .parb{padding:6px 14px;border-radius:99px;font-weight:800;font-size:13px;min-height:36px;background:rgba(127,127,127,.2)}
 .avimg{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid var(--c,#fff);vertical-align:middle}
 .avimg.big{width:96px;height:96px}
-.kid .bdg{position:absolute;top:8px;right:10px;font-size:22px;animation:breathe 3s ease-in-out infinite}
+.kid .bdg{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;align-items:center;line-height:1}
+.kid .bdg .bi{font-size:24px;animation:breathe 3s ease-in-out infinite}
+.kid .bdg .bl{font-size:10px;font-weight:800;opacity:.85;margin-top:2px;text-align:center}
 .shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media (max-width:1200px) and (min-width:901px){.shop{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .shopi{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:18px;text-align:center;
@@ -1102,6 +1115,8 @@ const CSS_V2 = `
 .rb{display:flex;gap:2px}.rb button{min-width:38px;min-height:38px;border-radius:10px;font-size:16px}
 .rb button.danger{background:#e53935;color:#fff;font-size:12px;font-weight:800;padding:0 8px}
 .eadd{width:100%;margin-top:8px;min-height:48px;border-radius:16px;border:2px dashed rgba(127,127,127,.5);font-weight:900;font-size:16px}
+.ereset{width:100%;margin-top:8px;min-height:44px;border-radius:14px;background:rgba(127,127,127,.12);font-weight:800}
+.ereset.danger{background:#e53935;color:#fff}
 .eempty{opacity:.7;padding:12px;text-align:center}
 .form{display:grid;gap:12px}
 .ef{display:grid;gap:6px;font-weight:800}
