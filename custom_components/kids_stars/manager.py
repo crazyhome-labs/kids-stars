@@ -519,3 +519,12 @@ class KidsStarsManager:
             self.data["lifetime"] = {}
         await self.async_save_now()
         self._changed()
+
+    async def async_reset_all(self) -> None:
+        """Fresh start: empty history and recap, everyone back to the weekly stars."""
+        self.data["history"] = []
+        self.data["last_week"] = None
+        self.data["points"] = {k["id"]: self.weekly_points for k in self.data["kids"]}
+        self.data["week_start"] = dt_util.now().date().isoformat()
+        await self.async_save_now()
+        self._changed()

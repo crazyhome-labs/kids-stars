@@ -3,7 +3,7 @@
  * through the `kids_stars/subscribe` websocket command; parent edits go
  * through `kids_stars/edit` (parent account or parent PIN required).
  */
-const KS_VERSION = "1.1";
+const KS_VERSION = "1.2";
 
 const I18N = {
   en: {
@@ -86,6 +86,7 @@ const I18N = {
 
 const I18N_V2 = {
   en: {
+    reset_all: "Start fresh (history, recap, stars)", reset_all_confirm: "Tap again: erase history and recap?", all_reset: "Fresh start ✅",
     b_bronze: "Bronze", b_silver: "Silver", b_gold: "Gold", b_diamond: "Diamond", b_rocket: "Rocket", b_crown: "Crown", reset_badges: "Reset badges", badges_reset: "Badges reset ✅", reset_badges_confirm: "Tap again to reset all badges",
     crop_hint: "Drag to move, pinch or slide to zoom: put the face in the circle.", crop_ok: "Use this photo",
     parent: "⚙️ Parents", kids_tab: "👧 Kids", tasks_tab: "🟢🔴 Tasks", shop_tab: "🎁 Shop",
@@ -102,6 +103,7 @@ const I18N_V2 = {
     mode_full: "Star chart", mode_recap: "Weekly recap only", empty_list: "Nothing here yet.",
   },
   fr: {
+    reset_all: "Tout recommencer (historique, récap, étoiles)", reset_all_confirm: "Touche encore : effacer historique et récap ?", all_reset: "Tout est remis à zéro ✅",
     b_bronze: "Bronze", b_silver: "Argent", b_gold: "Or", b_diamond: "Diamant", b_rocket: "Fusée", b_crown: "Couronne", reset_badges: "Remettre les badges à zéro", badges_reset: "Badges remis à zéro ✅", reset_badges_confirm: "Touche encore pour tout remettre à zéro",
     crop_hint: "Glisse pour déplacer, pince ou utilise le curseur pour zoomer : mets le visage dans le cercle.", crop_ok: "Utiliser cette photo",
     parent: "⚙️ Parents", kids_tab: "👧 Enfants", tasks_tab: "🟢🔴 Cases", shop_tab: "🎁 Boutique",
@@ -118,6 +120,7 @@ const I18N_V2 = {
     mode_full: "Tableau d'étoiles", mode_recap: "Récap de la semaine seul", empty_list: "Rien pour l'instant.",
   },
   de: {
+    reset_all: "Neu starten (Verlauf, Rückblick, Sterne)", reset_all_confirm: "Nochmal tippen: Verlauf und Rückblick löschen?", all_reset: "Alles zurückgesetzt ✅",
     b_bronze: "Bronze", b_silver: "Silber", b_gold: "Gold", b_diamond: "Diamant", b_rocket: "Rakete", b_crown: "Krone", reset_badges: "Abzeichen zurücksetzen", badges_reset: "Abzeichen zurückgesetzt ✅", reset_badges_confirm: "Nochmal tippen zum Zurücksetzen",
     crop_hint: "Ziehen zum Verschieben, Finger oder Regler zum Zoomen: Gesicht in den Kreis.", crop_ok: "Dieses Foto verwenden",
     parent: "⚙️ Eltern", kids_tab: "👧 Kinder", tasks_tab: "🟢🔴 Aufgaben", shop_tab: "🎁 Shop",
@@ -134,6 +137,7 @@ const I18N_V2 = {
     mode_full: "Sternentafel", mode_recap: "Nur Wochenrückblick", empty_list: "Noch nichts da.",
   },
   es: {
+    reset_all: "Empezar de cero (historial, resumen, estrellas)", reset_all_confirm: "Toca otra vez: ¿borrar historial y resumen?", all_reset: "Todo reiniciado ✅",
     b_bronze: "Bronce", b_silver: "Plata", b_gold: "Oro", b_diamond: "Diamante", b_rocket: "Cohete", b_crown: "Corona", reset_badges: "Reiniciar insignias", badges_reset: "Insignias reiniciadas ✅", reset_badges_confirm: "Toca otra vez para reiniciar todo",
     crop_hint: "Arrastra para mover, pellizca o usa el control para hacer zoom: pon la cara en el círculo.", crop_ok: "Usar esta foto",
     parent: "⚙️ Padres", kids_tab: "👧 Niños", tasks_tab: "🟢🔴 Tareas", shop_tab: "🎁 Tienda",
@@ -660,7 +664,9 @@ class KidsStarsCard extends HTMLElement {
     }
     const reset = tab === "kids" && d.kids.length
       ? `<button class="ereset ${this._editor.confirm === "__badges" ? "danger" : ""}" data-act="reset-badges">🏅 ${this._editor.confirm === "__badges" ? this._t("reset_badges_confirm") : this._t("reset_badges")}</button>` : "";
-    return `${rows || `<div class="eempty">${this._t("empty_list")}</div>`}<button class="eadd" data-add="${tab}">${this._t("add")}</button>${reset}`;
+    const resetAll = tab === "kids" && d.kids.length
+      ? `<button class="ereset ${this._editor.confirm === "__all" ? "danger" : ""}" data-act="reset-all">🔄 ${this._editor.confirm === "__all" ? this._t("reset_all_confirm") : this._t("reset_all")}</button>` : "";
+    return `${rows || `<div class="eempty">${this._t("empty_list")}</div>`}<button class="eadd" data-add="${tab}">${this._t("add")}</button>${reset}${resetAll}`;
   }
 
   _field(label, inner) { return `<div class="ef"><span>${label}</span>${inner}</div>`; }
@@ -920,6 +926,11 @@ class KidsStarsCard extends HTMLElement {
       case "form-save": this._saveForm(); break;
       case "crop-ok": this._cropDone(); break;
       case "crop-cancel": this._editor.crop = null; this._renderEditor(); break;
+      case "reset-all":
+        if (this._editor.confirm !== "__all") { this._editor.confirm = "__all"; this._renderEditor(); break; }
+        this._editor.confirm = null;
+        this._guarded(this._t("pin_parent"), (pin) => this._edit({ action: "reset_all", ...(pin ? { pin } : {}) }), () => { this._lastHistLen = 0; this._showToast(this._t("all_reset")); });
+        break;
       case "reset-badges":
         if (this._editor.confirm !== "__badges") { this._editor.confirm = "__badges"; this._renderEditor(); break; }
         this._editor.confirm = null;
