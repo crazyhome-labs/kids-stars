@@ -12,6 +12,10 @@ Sterne für Aufgaben vergeben, bei Unfug abziehen, im Belohnungsshop ausgeben la
 
 ![Die Karte auf einem Wandtablet (Testkinder)](docs/screenshot.png)
 
+> 💛 **Kids Stars ist kostenlos und Open Source.** Wenn es euch zu Hause hilft, hält ein Kaffee das Projekt am Leben: neue Funktionen, Übersetzungen und Korrekturen.
+>
+> <a href="https://www.buymeacoffee.com/crazyhomelabs" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="50"></a>
+
 ## ✨ Funktionen
 
 - 👧👦 **Beliebig viele Kinder** – Name, Emoji, **Foto** oder Bild der Home-Assistant-Person und eine Farbe.
@@ -94,7 +98,9 @@ English, Français, Deutsch, Español – weitere Sprachen sind willkommen!
 
 ## ☕ Unterstützen
 
-Wenn Kids Stars eure Abende ruhiger macht: [spendiere mir einen Kaffee](https://www.buymeacoffee.com/crazyhomelabs) ☕ Danke! 💛
+Kids Stars entsteht in meiner Freizeit. Wenn es eurer Familie gefällt, ist ein Kaffee der schönste Dank und unterstützt neue Funktionen. 💛
+
+<a href="https://www.buymeacoffee.com/crazyhomelabs" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="50"></a>
 
 ## 📄 License
 
