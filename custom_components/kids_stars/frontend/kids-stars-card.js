@@ -3,7 +3,7 @@
  * through the `kids_stars/subscribe` websocket command; parent edits go
  * through `kids_stars/edit` (parent account or parent PIN required).
  */
-const KS_VERSION = "1.4";
+const KS_VERSION = "1.5";
 
 const I18N = {
   en: {
@@ -539,10 +539,10 @@ class KidsStarsCard extends HTMLElement {
     const p = this._pts(this._sel);
     const missing = Math.max(0, t.points - p);
     const img = safeUrl(t.image);
-    return `<button class="shopi ${missing ? "poor" : ""}" data-task="${esc(t.id)}" style="--c:${c};--d:${((i * 0.37) % 4).toFixed(2)}s">
-      <div class="simg">${img ? `<img src="${esc(img)}" alt="">` : `<ha-icon icon="${esc(t.icon || "mdi:gift")}"></ha-icon>`}</div>
-      <div class="sn">${esc(t.name)}</div>
-      <div class="sp">${missing ? this._t("need_more", { n: missing }) : `−${esc(t.points)} ⭐`}</div>
+    return `<button class="task shopi ${missing ? "poor" : ""}" data-task="${esc(t.id)}" style="--c:${c};--d:${((i * 0.37) % 4).toFixed(2)}s">
+      ${img ? `<img class="sthumb" src="${esc(img)}" alt="">` : `<ha-icon icon="${esc(t.icon || "mdi:gift")}"></ha-icon>`}
+      <span class="tn">${esc(t.name)}${missing ? `<small class="need">${this._t("need_more", { n: missing })}</small>` : ""}</span>
+      <span class="tp">−${esc(t.points)}</span>
     </button>`;
   }
 
@@ -1185,15 +1185,9 @@ const CSS_V2 = `
 .kid .bdg .bl{font-size:10px;font-weight:800;opacity:.85;margin-top:2px;text-align:center}
 .shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media (max-width:1200px) and (min-width:901px){.shop{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.shopi{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;border-radius:18px;text-align:center;
-  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 26%,transparent),color-mix(in srgb,var(--c) 6%,transparent));border:2px solid color-mix(in srgb,var(--c) 50%,transparent);transition:transform .12s}
-.shopi:active{transform:scale(.94)}
 .shopi.poor{opacity:.55;filter:saturate(.6)}
-.simg{width:100%;height:58px;display:flex;align-items:center;justify-content:center}
-.simg img{max-width:100%;max-height:58px;border-radius:12px;object-fit:cover}
-.simg ha-icon{--mdc-icon-size:36px;color:var(--c);animation:wob 4s ease-in-out infinite;animation-delay:var(--d)}
-.sn{font-size:12.5px;font-weight:800;line-height:1.15}
-.sp{font-size:13px;font-weight:900;color:var(--c)}
+.sthumb{width:28px;height:28px;border-radius:8px;object-fit:cover}
+.need{display:block;font-size:10.5px;font-weight:800;opacity:.85;margin-top:2px}
 .padov{z-index:1002}
 .edov{z-index:1001;align-items:flex-start;overflow:auto}
 .ed{position:relative;width:min(760px,100%);margin-top:20px;padding:18px;border-radius:26px;background:var(--card-background-color,#1f2430);color:var(--primary-text-color,#fff);box-shadow:0 20px 60px rgba(0,0,0,.5)}
