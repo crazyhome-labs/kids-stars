@@ -3,7 +3,7 @@
  * through the `kids_stars/subscribe` websocket command; parent edits go
  * through `kids_stars/edit` (parent account or parent PIN required).
  */
-const KS_VERSION = "1.8";
+const KS_VERSION = "1.9";
 
 const I18N = {
   en: {
@@ -729,14 +729,22 @@ class KidsStarsCard extends HTMLElement {
 
     const order = [1, 2, 3, 4, 5, 6, 0];
     const kidById = Object.fromEntries(src.kids.map((k) => [k.id, k]));
-    const timeline = `<div class="rc tl"><div class="rh">${this._t("by_day")}</div><div class="days">${order.map((d, i) => {
-      const evs = H.filter((e) => new Date(e.ts).getDay() === d);
-      return `<div class="day" style="animation-delay:${i * 0.12}s"><div class="dn">${esc(dayShort(d))}</div>${evs.map((e) => {
-        const k = kidById[e.kid] || {};
+    // One lane per kid, one column per day: who got what, each day.
+    const dayOf = (e) => new Date(e.ts).getDay();
+    const cell = (k, d) => {
+      const evs = H.filter((e) => e.kid === k.id && dayOf(e) === d);
+      if (!evs.length) return '<div class="tcell empty">·</div>';
+      const tot = evs.reduce((s, e) => s + e.points, 0);
+      return `<div class="tcell"><div class="ttot ${tot >= 0 ? "pos" : "neg"}">${tot > 0 ? "+" : ""}${tot}</div>${evs.map((e) => {
         const col = e.cat === "spend" ? "#7c4dff" : e.points > 0 ? "#43a047" : "#e53935";
-        return `<div class="chip" style="--cc:${col}">${esc(k.avatar || "❔")} <b>${e.points > 0 ? "+" : ""}${e.points}</b><small>${esc(e.name)}</small></div>`;
-      }).join("") || '<div class="none">·</div>'}</div>`;
-    }).join("")}</div></div>`;
+        return `<div class="chip" style="--cc:${col}"><b>${e.points > 0 ? "+" : ""}${e.points}</b> <small>${esc(e.name)}</small></div>`;
+      }).join("")}</div>`;
+    };
+    const timeline = `<div class="rc tl"><div class="rh">${this._t("by_day")}</div><div class="tscroll"><div class="tgrid" style="--n:${order.length}">
+      <div class="thead"></div>${order.map((d) => `<div class="thead">${esc(dayShort(d))}</div>`).join("")}
+      ${src.kids.map((k, i) => `<div class="tkid" style="--c:${safeColor(k.color)};animation-delay:${i * 0.15}s"><span class="tav">${this._avatar(k)}</span><span>${esc(k.name)}</span></div>
+        ${order.map((d) => cell(k, d)).join("")}`).join("")}
+    </div></div></div>`;
 
     return `<div class="${inline ? "recap inline" : "ov recapov"}"><div class="recap-in">
       ${inline ? "" : `<button class="px rx" data-act="close-recap">✖</button>`}
@@ -1295,6 +1303,15 @@ const CSS_V2 = `
 .seg.give.on{background:#43a047}.seg.take.on{background:#e53935}
 .fbig{text-align:center;font-size:40px;font-weight:900}.fbig.plus{color:#69f0ae}.fbig.minus{color:#ff8a80}
 .free .ef input{width:100%}
+.tscroll{overflow-x:auto}
+.tgrid{display:grid;grid-template-columns:110px repeat(var(--n),minmax(88px,1fr));gap:6px;min-width:760px}
+.thead{text-align:center;font-weight:900;text-transform:capitalize;padding:4px 0}
+.tkid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:900;border-radius:14px;background:rgba(0,0,0,.25);border-left:5px solid var(--c);padding:6px;opacity:0;animation:up .5s ease forwards}
+.tav{font-size:30px;line-height:1}.tav .avimg{width:40px;height:40px}
+.tcell{background:rgba(0,0,0,.2);border-radius:12px;padding:5px;min-height:64px}
+.tcell.empty{display:flex;align-items:center;justify-content:center;opacity:.35}
+.ttot{font-weight:900;text-align:center;font-size:15px;margin-bottom:2px}.ttot.pos{color:#b9f6ca}.ttot.neg{color:#ffcdd2}
+.tcell .chip{font-size:12px}
 @keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(8deg)}}
 `;
 
