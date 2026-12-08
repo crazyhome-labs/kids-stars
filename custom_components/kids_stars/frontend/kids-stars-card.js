@@ -3,7 +3,7 @@
  * through the `kids_stars/subscribe` websocket command; parent edits go
  * through `kids_stars/edit` (parent account or parent PIN required).
  */
-const KS_VERSION = "1.9";
+const KS_VERSION = "1.10";
 
 const I18N = {
   en: {
@@ -491,7 +491,10 @@ class KidsStarsCard extends HTMLElement {
 
   _renderAll() {
     // Animations always play unless the card option asks to follow the OS "reduce motion" setting.
-    if (this._$root) this._$root.className = this._config.reduce_motion ? "rm" : "";
+    if (this._$root) {
+      this._$root.className = this._config.reduce_motion ? "rm" : "";
+      this._$root.lang = this._hass?.locale?.language || this._lang;
+    }
     this._renderMain(); this._renderOverlay(); this._renderEditor();
   }
 
@@ -1142,12 +1145,12 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;-we
 .ch{font-weight:800;font-size:16px;margin:4px 2px 8px}
 .ch.spend{margin-top:14px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-@media (max-width:1200px) and (min-width:901px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .task{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:6px;min-height:64px;padding:6px 26px 6px 8px;border-radius:16px;
   background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,transparent),color-mix(in srgb,var(--c) 6%,transparent));border:2px solid color-mix(in srgb,var(--c) 45%,transparent);text-align:left;transition:transform .12s}
 .task:active{transform:scale(.94)}
 .task ha-icon{color:var(--c);--mdc-icon-size:26px;animation:wob 4s ease-in-out infinite;animation-delay:var(--d)}
-.tn{font-size:12.5px;font-weight:700;line-height:1.15;overflow-wrap:anywhere}
+.tn{font-size:12.5px;font-weight:700;line-height:1.15;overflow-wrap:normal;word-break:normal;hyphens:auto;-webkit-hyphens:auto}
 .tp{position:absolute;top:4px;right:5px;font-size:13px;font-weight:900;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);border-radius:9px;padding:1px 5px}
 .head{text-align:center;padding:12px;border-radius:22px;background:var(--ha-card-background,var(--card-background-color));margin-bottom:12px}
 .ht{font-size:clamp(20px,2.4vw,28px);font-weight:900;animation:breathe 3s ease-in-out infinite}
@@ -1247,7 +1250,7 @@ const CSS_V2 = `
 .kid .bdg .bi{font-size:24px;animation:breathe 3s ease-in-out infinite}
 .kid .bdg .bl{font-size:10px;font-weight:800;opacity:.85;margin-top:2px;text-align:center}
 .shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-@media (max-width:1200px) and (min-width:901px){.shop{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .shopi.poor{opacity:.55;filter:saturate(.6)}
 .sthumb{width:28px;height:28px;border-radius:8px;object-fit:cover}
 .need{display:block;font-size:10.5px;font-weight:800;opacity:.85;margin-top:2px}
@@ -1312,6 +1315,12 @@ const CSS_V2 = `
 .tcell.empty{display:flex;align-items:center;justify-content:center;opacity:.35}
 .ttot{font-weight:900;text-align:center;font-size:15px;margin-bottom:2px}.ttot.pos{color:#b9f6ca}.ttot.neg{color:#ffcdd2}
 .tcell .chip{font-size:12px}
+.col{container-type:inline-size}
+@container (max-width:520px){.grid,.shop{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:300px){.grid,.shop{grid-template-columns:minmax(0,1fr)}}
+.kid{container-type:inline-size}
+.stars{font-size:clamp(10px,8cqw,17px);white-space:nowrap}
+.recapb{background-color:#7c4dff;color:#fff!important}
 @keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-8px) rotate(8deg)}}
 `;
 
