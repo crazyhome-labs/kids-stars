@@ -3,7 +3,7 @@
  * through the `kids_stars/subscribe` websocket command; parent edits go
  * through `kids_stars/edit` (parent account or parent PIN required).
  */
-const KS_VERSION = "1.10";
+const KS_VERSION = "1.11";
 
 const I18N = {
   en: {
@@ -600,11 +600,13 @@ class KidsStarsCard extends HTMLElement {
     const lose = vis.filter((t) => t.category === "lose");
     const spend = vis.filter((t) => t.category === "spend");
     const th = this._theme();
+    // The rewards shop goes under the shorter column (usually "earn") to keep both sides balanced.
+    const shopHtml = spend.length ? `<div class="ch spend">🎁 ${this._t("shop")}</div><div class="shop">${spend.map((t, i) => this._shopItem(t, i)).join("")}</div>` : "";
+    const shopLeft = earn.length <= lose.length;
     this._$main.innerHTML = `<div class="wrap ${th.bg !== "none" ? "themed" : ""}" style="--ks-bg:${th.bg};--ks-head:${th.head}">
-      <div class="col left"><div class="ch earn">🟢 ${this._t("earn")}</div><div class="grid">${earn.map((t, i) => this._taskBtn(t, i)).join("")}</div></div>
+      <div class="col left"><div class="ch earn">🟢 ${this._t("earn")}</div><div class="grid">${earn.map((t, i) => this._taskBtn(t, i)).join("")}</div>${shopLeft ? shopHtml : ""}</div>
       <div class="col mid">${this._header()}<div class="kids n${Math.min(this._data.kids.length, 4)}">${this._data.kids.map((k) => this._kidTile(k)).join("")}</div><div id="banner">${this._bannerHtml()}</div></div>
-      <div class="col right"><div class="ch lose">🔴 ${this._t("lose")}</div><div class="grid">${lose.map((t, i) => this._taskBtn(t, i)).join("")}</div>
-        <div class="ch spend">🎁 ${this._t("shop")}</div><div class="shop">${spend.map((t, i) => this._shopItem(t, i)).join("")}</div></div>
+      <div class="col right"><div class="ch lose">🔴 ${this._t("lose")}</div><div class="grid">${lose.map((t, i) => this._taskBtn(t, i)).join("")}</div>${shopLeft ? "" : shopHtml}</div>
     </div>`;
     this._popKid = null;
     this._confettiKid = null;
